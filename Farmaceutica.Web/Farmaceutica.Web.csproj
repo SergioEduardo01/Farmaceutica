@@ -7,11 +7,24 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\Mantenimentos\" />
     <Folder Include="Controllers\Inventarios\" />
     <Folder Include="Controllers\Delivery\" />
     <Folder Include="Controllers\Ventas\" />
     <Folder Include="wwwroot\images\about\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Farmaceutica.Application\Farmaceutica.Application.csproj" />
+    <ProjectReference Include="..\Farmaceutica.Infrastructure\Farmaceutica.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

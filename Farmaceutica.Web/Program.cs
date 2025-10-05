@@ -1,7 +1,24 @@
+
+using Farmaceutica.Core.Interfaces;
+using Farmaceutica.Infrastructure.Data;
+using Farmaceutica.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddDbContext<AppFarmaceuticaContex>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+//Servicios de inyeccion de dependencias
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Services.AddScoped<IEncargadoRepository, EncargadoRepository>();
+builder.Services.AddScoped<IProveedorRepository, ProveedorRepository>();
+builder.Services.AddScoped<IDeliveryRepository, DeliveryRepository>();
+
 
 var app = builder.Build();
 
