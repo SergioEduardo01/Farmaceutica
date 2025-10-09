@@ -12,6 +12,6 @@ namespace Farmaceutica.Core.Entities
         public string Descripcion { get; set; }
         public string filter { get; set; }
 
-        
+        public ICollection<SubCategoria> SubCategorias { get; set; } = new List<SubCategoria>();
     }
 }

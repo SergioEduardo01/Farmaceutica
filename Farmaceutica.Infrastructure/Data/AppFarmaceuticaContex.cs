@@ -21,6 +21,12 @@ namespace Farmaceutica.Infrastructure.Data
 
         public DbSet<Categoria> Categorias { get; set; }
 
+        public DbSet<SubCategoria> SubCategorias { get; set; }
+
+        public DbSet<Producto> Productos { get; set; }
+
+        // public DbSet<SubCategoriaDTO> SubCategoriaDTOs { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -62,6 +68,19 @@ namespace Farmaceutica.Infrastructure.Data
 
 
             });
+
+            modelBuilder.Entity<SubCategoria>()
+            .HasOne(sc => sc.Categoria)
+            .WithMany(c => c.SubCategorias)
+            .HasForeignKey(sc => sc.CategoriaId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Producto>()
+                .HasOne(p => p.Categoria)
+                .WithMany()
+                .HasForeignKey(p => p.CategoriaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
         }
     }
 }

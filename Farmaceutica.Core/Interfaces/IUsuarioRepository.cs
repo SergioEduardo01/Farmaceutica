@@ -1,4 +1,5 @@
-﻿using Farmaceutica.Core.Entities;
+﻿using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,5 +15,7 @@ namespace Farmaceutica.Core.Interfaces
         Task<int> CreateAsync(Usuario usuario);
         Task<int> UpdateAsync(Usuario usuario);
         Task<int> DeleteAsync(int id);
+
+        
     }
 }
