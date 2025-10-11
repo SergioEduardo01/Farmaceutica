@@ -1,13 +1,15 @@
 ﻿function init() {
-    $("#mantenimiento_form").on("submit", function (e) {
+    $("#mantenimiento_form_producto").on("submit", function (e) {
         guardaryeditar(e);
     });
 }
 
+
+
 function guardaryeditar(e) {
     e.preventDefault();
 
-    var formData = new FormData($("#mantenimiento_form")[0]);
+    var formData = new FormData($("#mantenimiento_form_producto")[0]);
 
     $.ajax({
         url: "/Producto/Guardar",
@@ -18,7 +20,7 @@ function guardaryeditar(e) {
         success: function (response) {
             if (response.success) {
                 tablaProductos.ajax.reload(null, false); // <-- usar la instancia
-                $("#modalmantenimiento").modal("hide");
+                $("#modalmantenimiento_producto").modal("hide");
                 swal.fire({
                     title: "Producto",
                     text: "Registro Confirmado",
@@ -44,6 +46,7 @@ function guardaryeditar(e) {
 }
 
 
+// Cargar categorías al iniciar
 function cargarCategorias() {
     $.ajax({
         url: "/Categoria/ComboCategoria",
@@ -54,23 +57,169 @@ function cargarCategorias() {
                 options += `<option value="${c.id}">${c.nombre}</option>`;
             });
             $("#cat_id").html(options);
+        },
+        error: function () {
+            console.error("Error al cargar las categorías.");
         }
     });
 }
 
-//function cargarCategorias() {
-//    $.ajax({
-//        url: "/SubCategoria/ComboCategoria",
-//        type: "GET",
-//        success: function (data) {
-//            let options = '<option value="">Seleccionar</option>';
-//            data.forEach(c => {
-//                options += `<option value="${c.id}">${c.nombre}</option>`;
-//            });
-//            $("#cat_id").html(options);
-//        }
-//    });
-//}
+// Cargar subcategorías según la categoría seleccionada
+function cargarSubCategorias(categoriaId) {
+    if (!categoriaId) {
+        $("#scat_id").html('<option value="">Seleccione una categoría primero</option>');
+        return;
+    }
+
+    $.ajax({
+        url: `/SubCategoria/ComboSubCategoria?categoria=${categoriaId}`,
+        type: "GET",
+        success: function (data) {
+            let options = '<option value="">Seleccionar</option>';
+            data.forEach(s => {
+                options += `<option value="${s.id}">${s.nombre}</option>`;
+            });
+            $("#scat_id").html(options);
+        },
+        error: function () {
+            console.error("Error al cargar las subcategorías.");
+        }
+    });
+}
+// Cuando cambie la categoría, cargar las subcategorías
+$("#cat_id").on("change", function () {
+    const categoriaId = $(this).val();
+    cargarSubCategorias(categoriaId);
+});
+
+
+
+
+
+
+
+$("#btnProcesar").on("click", function () {
+    procesarArchivo();
+});
+
+function procesarArchivo() {
+    $.ajax({
+        url: '/Producto/Procesar',
+        type: 'POST',
+        beforeSend: function () {
+            swal.fire({
+                title: "Procesando...",
+                text: "Por favor espera mientras se procesa la información.",
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    swal.showLoading();
+                }
+            });
+        },
+        success: function (response) {
+            swal.close();
+
+            if (response.ok) {
+                swal.fire({
+                    title: "¡Éxito!",
+                    text: "Los productos se procesaron correctamente.",
+                    icon: "success",
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                console.log(response.data); // Aquí puedes cargar la tabla con los datos procesados
+            } else {
+                swal.fire({
+                    title: "Aviso",
+                    text: response.mensaje || "No se encontraron productos para procesar.",
+                    icon: "warning"
+                });
+            }
+        },
+        error: function () {
+            swal.close();
+            swal.fire({
+                title: "Error",
+                text: "Ocurrió un error al procesar los productos.",
+                icon: "error"
+            });
+        }
+    });
+}
+
+
+
+
+
+
+
+function cargarTabla() {
+    // Hacer visible la tabla
+    $('#table_dataDetalle').show();
+
+    // Inicializar DataTable
+    var table = $('#table_dataDetalle').DataTable({
+        destroy: true,  // reinicia la tabla si ya estaba inicializada
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: "/Producto/ListarDatosProcesar",
+            type: "POST",
+            dataType: "json",
+            dataSrc: function (json) {
+                
+                if (json && json.data) {
+                    
+                    return json.data; // esto es lo que DataTable usará
+                } else {
+                   
+                    return [];
+                }
+            }
+        },
+        columns: [
+            { data: null, defaultContent: "" }, // columna vacía
+            { data: 0 }, // Nombre
+            { data: 1 }, // Descripcion
+            { data: 2 }, // Precio
+            { data: 3 }, // StockTotal
+            { data: 4 }, // StockLocal
+            { data: 5 }, // StockDelivery
+            { data: 6 }, // Codigo
+            { data: 7 }, // Categoria
+            { data: 8 }, // SubCategoria
+            { data: 9 }  // EstadoProducto
+        ],
+        order: [[1, 'asc']], // ordenar por nombre
+        language: {
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior",
+            },
+        },
+        drawCallback: function () {
+            $('#btnCargar').prop('disabled', true).addClass('disabled');
+        }
+    });
+}
+
+
+
+
+
 
 
 var tablaProductos; // <-- instancia global
@@ -116,36 +265,9 @@ $(document).ready(function () {
 
 
 
-
-$(document).on("click", "#btnnuevo", function () {
-    console.log("🟢 Evento click detectado en #btnnuevo");
-
-    // Verificar si existen los elementos antes de usarlos
-    if (!$("#scat_id").length || !$("#scat_nom").length || !$("#mantenimiento_form").length) {
-        console.error("❌ Elementos del formulario no encontrados en el DOM");
-        alert("Error: No se encontraron los elementos del formulario.");
-        return;
-    }
-
-    // Limpiar campos
-    $("#scat_id").val("");
-    $("#scat_nom").val("");
-    $("#scat_descrip").val("");
-    $("#scat_fil").val("");
-    $("#cat_id").val("");
-    console.log("✅ Campos limpiados: usu_id y usu_nom");
-
-    // Cambiar el título del modal
-    $("#lbltitulo").html("Nuevo Registro");
-    console.log("✅ Título del modal cambiado a 'Nuevo Registro'");
-
-
-
-    // Reiniciar el formulario
-    $("#mantenimiento_form")[0].reset();
-    console.log("✅ Formulario reiniciado");
-
-    // Mostrar el modal
+//Abrir modal para procesar registros
+$(document).on("click", "#btnCargar", function () {
+    console.log("entro a funcion para abrir modal");
     if ($("#modalmantenimiento").length) {
         $("#modalmantenimiento").modal("show");
         console.log("✅ Modal mostrado correctamente");
@@ -153,37 +275,119 @@ $(document).on("click", "#btnnuevo", function () {
         console.error("❌ No se encontró el modal con id #modalmantenimiento");
         alert("Error: No se encontró el modal.");
     }
-
-    // Confirmación final visual
-    alert("🟢 Botón NUEVO funcionando correctamente.");
 });
 
-function editar(scat_id) {
+// =======================================
+// Paso 1: Subir archivo
+// =======================================
+$("#btnLeerArchivo").on("click", function () {
+    let archivo = $("#archivoExcel")[0].files[0];
+
+    if (!archivo) {
+        alert("Por favor seleccione un archivo Excel.");
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("archivoExcel", archivo);
+
+    $.ajax({
+        url: '/ArchivoProducto/UploadExcel', // Endpoint correcto
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+            if (response.ok) {
+                // 🔹 Guardamos el NOMBRE ÚNICO que genera el backend
+                $("#archivoExcel").data("nombreUnico", response.nombreArchivo);
+
+                // Ocultar Step1 y mostrar Step2
+                $("#step1").addClass("d-none");
+                $("#step2").removeClass("d-none");
+            } else {
+                alert("Error: " + response.mensaje);
+            }
+        },
+        error: function () {
+            alert("Error al subir el archivo.");
+        }
+    });
+});
+
+// =======================================
+// Paso 2: Procesar archivo
+// =======================================
+$("#btnFinalizar").on("click", function () {
+    // 🔹 Usamos el nombre único devuelto por el backend
+    let archivo = $("#archivoExcel").data("nombreUnico");
+    let categoriaId = $("#cat_id").val();
+    let subCategoriaId = $("#scat_id").val();
+
+    if (!archivo) {
+        alert("No se encontró el archivo para procesar.");
+        return;
+    }
+
+    if (!categoriaId || !subCategoriaId) {
+        alert("Por favor seleccione categoría y subcategoría antes de continuar.");
+        return;
+    }
+
+    $.ajax({
+        url: '/ArchivoProducto/ProcesarExcel',
+        type: 'POST',
+        data: {
+            nombreArchivo: archivo,
+            categoriaId: categoriaId,
+            subCategoriaId: subCategoriaId
+        },
+        success: function (response) {
+            if (response.ok) {
+                // Ocultar Step2 y mostrar Step3
+                $("#step2").addClass("d-none");
+                $("#step3").removeClass("d-none");
+
+                // Mostrar total de registros insertados
+                $("#step3 p").text(`Se insertaron ${response.total} registros en la tabla temporal.`);
+            } else {
+                alert("Error: " + response.mensaje);
+            }
+
+            $("#contenedorTablaDetalle").show();   // muestra la tabla
+            cargarTabla();                          // función que carga DataTable
+        },
+        error: function () {
+            alert("Error al procesar el archivo.");
+        }
+    });
+});
+
+function editar(prod_id) {
     $.ajax({
         url: "/Producto/Mostrar",
         type: "POST",
-        data: { id: scat_id },
+        data: { id: prod_id },
         success: function (response) {
             if (response.success) {
                 console.log(response);
-                $("#scat_id").val(response.id);
-                $("#scat_nom").val(response.nombre);
-                $("#scat_descrip").val(response.descripcion);
-                $("#scat_fil").val(response.filter);
-                $("#cat_id").val(response.categoriaId);
+                $("#prod_id").val(response.id);
+                $("#pre_imagen").html(
+                    '<img src="/images/users/' + response.imagen + '" class="rounded-circle avatar-xl img-thumbnail user-profile-image">'
+                );
                 $("#lbltitulo").html("Editar Registro");
-                $("#modalmantenimiento").modal("show");
+                $("#modalmantenimiento_producto").modal("show");
             } else {
                 Swal.fire("Error", response.message, "error");
             }
         },
         error: function () {
-            Swal.fire("Error", "No se pudo obtener el Categoria", "error");
+            Swal.fire("Error", "No se pudo obtener el Producto", "error");
         }
     });
 }
 
-function eliminar(scat_id) {
+function eliminar(prod_id) {
     Swal.fire({
         title: "Eliminar!",
         text: "Desea eliminar el registro?",
@@ -196,7 +400,7 @@ function eliminar(scat_id) {
             $.ajax({
                 url: "/Producto/Eliminar",
                 type: "POST",
-                data: { id: scat_id },
+                data: { id: prod_id },
                 success: function (response) {
                     if (response.success) {
                         $("#table_data").DataTable().ajax.reload();
@@ -215,5 +419,34 @@ function eliminar(scat_id) {
 
 
 
+
+
+function filePreview(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            $("#pre_imagen").html(
+                "<img src=" +
+                e.target.result +
+                ' class="rounded-circle avatar-xl img-thumbnail user-profile-image" alt="user-profile-image"></img>'
+            );
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+$(document).on("change", "#prod_img", function () {
+    filePreview(this);
+});
+
+$(document).on("click", "#btnremovephoto", function () {
+    $("#prod_img").val("");
+    $("#pre_imagen").html(
+        '<img src="../images/users/producto.png" class="rounded-circle avatar-xl img-thumbnail user-profile-image" alt="user-profile-image"></img><input type="hidden" name="hidden_usuario_imagen" value="" />'
+    );
+});
+
 init();
+
+
 

@@ -1,6 +1,8 @@
-﻿using Farmaceutica.Core.DTOs;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Farmaceutica.Core.DTOs;
 using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Interfaces;
+using Farmaceutica.Core.Temporales;
 using Farmaceutica.Infrastructure.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +24,32 @@ namespace Farmaceutica.Infrastructure.Repositories
         {
             _context = context;
             _logger = logger;
+        }
+
+        public async Task<IEnumerable<ProductoProcesarPredictivoDTO>> ConsultarProductosParaProcesar()
+        {
+            try
+            {
+                
+                var paramOperacion = new SqlParameter("@Operacion", "VISUALIZAR");
+
+                
+                var productos = await _context.Database
+                    .SqlQueryRaw<ProductoProcesarPredictivoDTO>("EXEC SP_PRODUCTO @Operacion", paramOperacion)
+                    .ToListAsync();
+
+                return productos; 
+            }
+            catch (SqlException sqlEx)
+            {
+                _logger.LogError(sqlEx, "Error ejecutando SP_PRODUCTO");
+                return Enumerable.Empty<ProductoProcesarPredictivoDTO>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener la lista de productos");
+                return Enumerable.Empty<ProductoProcesarPredictivoDTO>();
+            }
         }
 
         public async Task<int> CreateAsync(Producto producto)
@@ -112,23 +140,41 @@ namespace Farmaceutica.Infrastructure.Repositories
             }
         }
 
-        public async Task<int> UpdateAsync(Producto producto)
+        public async Task<IEnumerable<DatosProcesados>> Procesar()
+        {
+            try
+            {
+                // Parametro seguro para el SP
+                var paramOperacion = new SqlParameter("@Operacion", "PROCESAR");
+
+                // Ejecuta el stored procedure y mapea al DTO
+                var productos = await _context.Database
+                    .SqlQueryRaw<DatosProcesados>("EXEC SP_PRODUCTO @Operacion", paramOperacion)
+                    .ToListAsync();
+
+                return productos; // 👈 corregido
+            }
+            catch (SqlException sqlEx)
+            {
+                _logger.LogError(sqlEx, "Error ejecutando SP_PRODUCTO");
+                return Enumerable.Empty<DatosProcesados>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener la lista de productos");
+                return Enumerable.Empty<DatosProcesados>();
+            }
+        }
+
+        public async Task<int> UpdateAsync(ProductoImagen producto)
         {
             try
             {
                 return await _context.Database.ExecuteSqlRawAsync(
-                     "EXEC SP_PRODUCTO @Operacion={0},@Id={1}, @Nombre={2}, @Descripcion={3}, @Precio={4},@StockTotal={5},@StockLocal={6},@StockDelivery={7},@CategoriaId={8},@SubCategoriaId={8},@Codigo={10}",
+                     "EXEC SP_PRODUCTO @Operacion={0},@Id={1}, @Imagen={2}",
                      "UPDATE",
                      producto.Id,
-                     producto.Nombre,
-                     producto.Descripcion,
-                     producto.Precio,
-                     producto.StockTotal,
-                     producto.StockLocal,
-                     producto.StockDelivery,
-                     producto.CategoriaId,
-                     producto.SubCategoriaId,
-                     producto.Codigo
+                     producto.Imagen
                  );
 
             }
@@ -138,6 +184,8 @@ namespace Farmaceutica.Infrastructure.Repositories
                 return 0;
             }
         }
+
+
 
         
     }

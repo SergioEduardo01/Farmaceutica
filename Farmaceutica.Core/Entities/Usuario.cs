@@ -23,5 +23,7 @@ namespace Farmaceutica.Core.Entities
         public string? Direccion { get; set; }
 
         public string? Imagen { get; set; }
+
+        public ICollection<Venta> Ventas { get; set; }
     }
 }

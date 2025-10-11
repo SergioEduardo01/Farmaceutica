@@ -1,4 +1,5 @@
 
+using Farmaceutica.Application.Services;
 using Farmaceutica.Core.Interfaces;
 using Farmaceutica.Infrastructure.Data;
 using Farmaceutica.Infrastructure.Repositories;
@@ -21,6 +22,12 @@ builder.Services.AddScoped<IDeliveryRepository, DeliveryRepository>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<ISubCategoriaRepository, SubCategoriaRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+
+
+//Servios y Procesos Masivos
+builder.Services.AddScoped<IProductoTempRepository, ProductoTempRepository>();
+builder.Services.AddScoped<ProcesarExcelService>();
+
 
 var app = builder.Build();
 

@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Farmaceutica.Core.Entities
 {
@@ -14,14 +11,21 @@ namespace Farmaceutica.Core.Entities
         public int StockTotal { get; set; }
         public int StockLocal { get; set; }
         public int StockDelivery { get; set; }
+
         public int CategoriaId { get; set; }
         public Categoria Categoria { get; set; }
+
         public int SubCategoriaId { get; set; }
         public SubCategoria SubCategoria { get; set; }
 
-        public int Codigo { get; set; }
-
+        public string Codigo { get; set; }
         public string? Imagen { get; set; }
-    }
 
+        public ICollection<DetalleVenta> DetalleVentas { get; set; }
+
+        public Producto()
+        {
+            DetalleVentas = new HashSet<DetalleVenta>();
+        }
+    }
 }

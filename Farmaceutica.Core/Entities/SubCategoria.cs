@@ -15,5 +15,7 @@ namespace Farmaceutica.Core.Entities
         // 🔹 Relación con Categoría
         public int CategoriaId { get; set; }
         public Categoria Categoria { get; set; }
+
+        public ICollection<Producto> Productos { get; set; }
     }
 }

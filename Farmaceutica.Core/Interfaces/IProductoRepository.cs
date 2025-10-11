@@ -1,5 +1,6 @@
 ﻿using Farmaceutica.Core.DTOs;
 using Farmaceutica.Core.Entities;
+using Farmaceutica.Core.Temporales;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,9 +14,14 @@ namespace Farmaceutica.Core.Interfaces
         Task<IEnumerable<ProductoDTO>> GetAllAsync();
         Task<Producto?> GetByIdAsync(int id);
         Task<int> CreateAsync(Producto producto);
-        Task<int> UpdateAsync(Producto producto);
+        Task<int> UpdateAsync(ProductoImagen producto);
         Task<int> DeleteAsync(int id);
+        Task<IEnumerable<ProductoProcesarPredictivoDTO>> ConsultarProductosParaProcesar();
+        Task<IEnumerable<DatosProcesados>> Procesar();
 
-        
+
+
+
+
     }
 }

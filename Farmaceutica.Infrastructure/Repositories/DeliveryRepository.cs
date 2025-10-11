@@ -32,7 +32,7 @@ namespace Farmaceutica.Infrastructure.Repositories
 
                 // Ejecuta el stored procedure y mapea a la entidad Usuario
                 var Deliberys = await _context.Usuarios
-                    .FromSqlRaw("EXEC SP_DELYBERY @Operacion", paramOperacion)
+                    .FromSqlRaw("EXEC SP_DELIVERY @Operacion", paramOperacion)
                     .ToListAsync();
 
                 return Deliberys;
@@ -56,7 +56,7 @@ namespace Farmaceutica.Infrastructure.Repositories
             try
             {
                 var Deliberys = await _context.Usuarios
-                    .FromSqlRaw("EXEC SP_DELYBERY @Operacion={0}, @Id={1}", "GETBYID", id)
+                    .FromSqlRaw("EXEC SP_DELIVERY @Operacion={0}, @Id={1}", "GETBYID", id)
                     .ToListAsync();
 
                 return Deliberys.FirstOrDefault();
@@ -75,7 +75,7 @@ namespace Farmaceutica.Infrastructure.Repositories
             try
             {
                 return await _context.Database.ExecuteSqlRawAsync(
-                    "EXEC SP_DELYBERY @Operacion={0}, @Id={1}",
+                    "EXEC SP_DELIVERY @Operacion={0}, @Id={1}",
                     "DELETE", id);
             }
             catch (Exception ex)

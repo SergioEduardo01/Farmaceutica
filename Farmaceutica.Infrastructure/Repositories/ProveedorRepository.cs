@@ -32,7 +32,7 @@ namespace Farmaceutica.Infrastructure.Repositories
 
                 // Ejecuta el stored procedure y mapea a la entidad Usuario
                 var empresas = await _context.Usuarios
-                    .FromSqlRaw("EXEC SP_PROVEDOR @Operacion", paramOperacion)
+                    .FromSqlRaw("EXEC SP_PROVEEDOR @Operacion", paramOperacion)
                     .ToListAsync();
 
                 return empresas;
@@ -56,7 +56,7 @@ namespace Farmaceutica.Infrastructure.Repositories
             try
             {
                 var empresas = await _context.Usuarios
-                    .FromSqlRaw("EXEC SP_PROVEDOR @Operacion={0}, @Id={1}", "GETBYID", id)
+                    .FromSqlRaw("EXEC SP_PROVEEDOR @Operacion={0}, @Id={1}", "GETBYID", id)
                     .ToListAsync();
 
                 return empresas.FirstOrDefault();
@@ -75,7 +75,7 @@ namespace Farmaceutica.Infrastructure.Repositories
             try
             {
                 return await _context.Database.ExecuteSqlRawAsync(
-                    "EXEC SP_PROVEDOR @Operacion={0}, @Id={1}",
+                    "EXEC SP_PROVEEDOR @Operacion={0}, @Id={1}",
                     "DELETE", id);
             }
             catch (Exception ex)

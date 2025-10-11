@@ -21,7 +21,7 @@ namespace Farmaceutica.Core.DTOs
         public int SubCategoriaId { get; set; }
         public string SubCategoria { get; set; }
 
-        public int Codigo { get; set; }
+        public string Codigo { get; set; }
 
         public string? Imagen { get; set; }
         public bool IsActive { get; set; }

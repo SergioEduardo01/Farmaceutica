@@ -1,4 +1,5 @@
-﻿using Farmaceutica.Core.Entities;
+﻿using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Interfaces;
 using Farmaceutica.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Http;
@@ -69,9 +70,46 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
             }
         }
 
+        [HttpPost]
+        public async Task<IActionResult> ListarDatosProcesar()
+        {
+            try
+            {
+                var productos = await _productoRepository.ConsultarProductosParaProcesar();
+
+                var data = productos.Select(u => new object[]
+                {
+                
+                    u.Nombre,
+                    u.Descripcion,
+                    u.Precio,
+                    u.StockTotal,
+                    u.StockLocal,
+                    u.StockDelivery,
+                    u.Codigo,
+                    u.Categoria,
+                    u.SubCategoria,
+                    u.EstadoProducto
+                }).ToList();
+
+                return Json(new
+                {
+                    draw = 1,                // requerido por DataTable
+                    recordsTotal = data.Count,
+                    recordsFiltered = data.Count,
+                    data = data               // clave correcta para DataTable moderno
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al listar productos");
+                return Json(new { data = new List<object>() });
+            }
+        }
+
 
         [HttpPost]
-        public async Task<IActionResult> Guardar(Producto producto, IFormFile? imagen)
+        public async Task<IActionResult> Guardar(ProductoImagen producto, IFormFile? imagen)
         {
             try
             {
@@ -92,18 +130,11 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
                     producto.Imagen = fileName;
                 }
 
-                if (producto.Id == 0)
-                {
+                
                     // Hash de la contraseña
-                    
-                    await _productoRepository.CreateAsync(producto);
-                }
-                else
-                {
-                    // Solo hashear si se ingresó nueva contraseña
-                   
-                    await _productoRepository.UpdateAsync(producto);
-                }
+                await _productoRepository.UpdateAsync(producto);
+
+              
 
                 return Json(new { success = true, message = producto.Id == 0 ? "Producto registrado correctamente." : "Producto actualizado correctamente." });
             }
@@ -165,5 +196,43 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
                 return Json(new { success = false, message = "Error interno" });
             }
         }
+
+        [HttpPost]
+        public async Task<JsonResult> Procesar()
+        {
+            try
+            {
+                var productos = await _productoRepository.Procesar();
+
+                if (productos == null || !productos.Any())
+                {
+                    return Json(new
+                    {
+                        ok = false,
+                        mensaje = "No se encontraron productos para procesar."
+                    });
+                }
+
+                return Json(new
+                {
+                    ok = true,
+                    data = productos
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error en ProductoController.Procesar");
+                return Json(new
+                {
+                    ok = false,
+                    mensaje = "Error interno del servidor al procesar los productos."
+                });
+            }
+        }
+
+
+
     }
+
+
 }
