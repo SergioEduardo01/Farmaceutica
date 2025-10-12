@@ -185,8 +185,15 @@ namespace Farmaceutica.Infrastructure.Repositories
             }
         }
 
+        public async Task<IEnumerable<ComboProductoCategoriaDto>> GetComboAsync(int categoria)
+        {
+            var result = await _context.Database
+                 .SqlQueryRaw<ComboProductoCategoriaDto>("EXEC SP_PRODUCTO @Operacion={0}, @CategoriaId={1}", "COMBO", categoria)
+                 .ToListAsync();
+
+            return result;
+        }
 
 
-        
     }
 }

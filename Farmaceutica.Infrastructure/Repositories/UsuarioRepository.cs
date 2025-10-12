@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
+
 
 namespace Farmaceutica.Infrastructure.Repositories
 {
@@ -16,6 +18,7 @@ namespace Farmaceutica.Infrastructure.Repositories
     {
         private readonly AppFarmaceuticaContex _context;
         private readonly ILogger<UsuarioRepository> _logger;
+        private readonly PasswordHasher<Usuario> _passwordHasher = new PasswordHasher<Usuario>();
         public UsuarioRepository(AppFarmaceuticaContex context, ILogger<UsuarioRepository> logger)
         {
             _context = context;
@@ -131,5 +134,63 @@ namespace Farmaceutica.Infrastructure.Repositories
             }
         }
 
+        public async Task<Usuario?> GetByUsuarioNombreAsync(string usuarioNombre)
+        {
+            return await _context.Usuarios
+                .FirstOrDefaultAsync(u => u.UsuarioNombre == usuarioNombre);
+        }
+
+        public async Task<bool> ValidarPasswordAsync(Usuario usuario, string password)
+        {
+            var result = _passwordHasher.VerifyHashedPassword(usuario, usuario.Password, password);
+            return result == PasswordVerificationResult.Success;
+        }
+
+        public async Task<Usuario?> GetByEmailAsync(string email)
+        {
+            return await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
+        }
+
+        public async Task<Usuario?> GetByUsernameAsync(string username)
+        {
+            return await _context.Usuarios.FirstOrDefaultAsync(u => u.UsuarioNombre== username);
+        }
+
+        public async Task AddAsync(Usuario usuario)
+        {
+            _context.Usuarios.Add(usuario);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<Usuario?> ObtenerPorIdAsync(int id)
+        {
+            return await _context.Usuarios.FindAsync(id);
+        }
+
+        public async Task<Usuario?> ObtenerPorCorreoAsync(string correo)
+        {
+            return await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == correo);
+        }
+
+        public async Task ActualizarAsync(Usuario usuario)
+        {
+            _context.Usuarios.Update(usuario);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<Usuario?> ObtenerPorTokenAsync(string token)
+        {
+            var tokenRec = await _context.TokensRecuperacion
+                .Include(t => t.Usuario)
+                .FirstOrDefaultAsync(t => t.Token == token && !t.Usado && t.FechaExpiracion > DateTime.UtcNow);
+
+            return tokenRec?.Usuario;
+        }
+
+        public async Task GuardarTokenAsync(TokenRecuperacion token)
+        {
+            _context.TokensRecuperacion.Add(token);
+            await _context.SaveChangesAsync();
+        }
     }
 }

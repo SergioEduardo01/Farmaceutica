@@ -1,4 +1,5 @@
-﻿using Farmaceutica.Core.Entities;
+﻿using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Interfaces;
 using Farmaceutica.Infrastructure.Data;
 using Microsoft.Data.SqlClient;
@@ -83,6 +84,15 @@ namespace Farmaceutica.Infrastructure.Repositories
                 Console.WriteLine($"Error en DeleteAsync: {ex.Message}");
                 return 0;
             }
+        }
+
+        public async Task<IEnumerable<ComboClienteDto>> GetComboAsync()
+        {
+            var result = await _context.Database
+               .SqlQueryRaw<ComboClienteDto>("EXEC SP_CLIENTES @Operacion={0}", "COMBO")
+               .ToListAsync();
+
+            return result;
         }
     }
 }

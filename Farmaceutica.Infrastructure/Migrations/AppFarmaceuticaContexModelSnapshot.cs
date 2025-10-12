@@ -237,6 +237,34 @@ namespace Farmaceutica.Infrastructure.Migrations
                     b.ToTable("SubCategorias", (string)null);
                 });
 
+            modelBuilder.Entity("Farmaceutica.Core.Entities.TokenRecuperacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaExpiracion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Usado")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("TokensRecuperacion");
+                });
+
             modelBuilder.Entity("Farmaceutica.Core.Entities.Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -289,6 +317,9 @@ namespace Farmaceutica.Infrastructure.Migrations
                     b.Property<int>("Rol")
                         .HasColumnType("int");
 
+                    b.Property<string>("Ruc")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Telefono")
                         .HasColumnType("nvarchar(max)");
 
@@ -296,6 +327,9 @@ namespace Farmaceutica.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("web")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -478,6 +512,17 @@ namespace Farmaceutica.Infrastructure.Migrations
                     b.Navigation("Categoria");
                 });
 
+            modelBuilder.Entity("Farmaceutica.Core.Entities.TokenRecuperacion", b =>
+                {
+                    b.HasOne("Farmaceutica.Core.Entities.Usuario", "Usuario")
+                        .WithMany("TokensRecuperacion")
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("Farmaceutica.Core.Entities.Venta", b =>
                 {
                     b.HasOne("Farmaceutica.Core.Entities.Usuario", "Usuario")
@@ -508,6 +553,8 @@ namespace Farmaceutica.Infrastructure.Migrations
 
             modelBuilder.Entity("Farmaceutica.Core.Entities.Usuario", b =>
                 {
+                    b.Navigation("TokensRecuperacion");
+
                     b.Navigation("Ventas");
                 });
 

@@ -90,6 +90,9 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
                     cliente.Apellido,
                     cliente.UsuarioNombre,
                     cliente.Telefono,
+                    cliente.Direccion,
+                    cliente.Ruc,
+                    cliente.web,
                     Password = cliente.Password,
                     Rol = (int)cliente.Rol,
                     Imagen = string.IsNullOrEmpty(cliente.Imagen) ? "usuario.png" : cliente.Imagen
@@ -121,6 +124,13 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
                 _logger.LogError(ex, "Error al eliminar proveedor");
                 return Json(new { success = false, message = "Error interno" });
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ComboClientes()
+        {
+            var clientes = await _clienteRepository.GetComboAsync();
+            return Json(clientes);
         }
     }
 }

@@ -1,8 +1,8 @@
-
 using Farmaceutica.Application.Services;
 using Farmaceutica.Core.Interfaces;
 using Farmaceutica.Infrastructure.Data;
 using Farmaceutica.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,10 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// Configurar DbContext
 builder.Services.AddDbContext<AppFarmaceuticaContex>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-//Servicios de inyeccion de dependencias
+// Inyección de dependencias de repositorios
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<IEncargadoRepository, EncargadoRepository>();
@@ -23,11 +24,38 @@ builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<ISubCategoriaRepository, SubCategoriaRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 
-
-//Servios y Procesos Masivos
+// Servicios y procesos masivos
 builder.Services.AddScoped<IProductoTempRepository, ProductoTempRepository>();
 builder.Services.AddScoped<ProcesarExcelService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<EmailService>();
 
+// Configurar autenticación por cookies
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Acceso/Index";
+        options.AccessDeniedPath = "/Acceso/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    });
+
+// Configurar políticas de autorización
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdministradorOnly", policy => policy.RequireRole("Administrador"));
+    options.AddPolicy("EncargadoOnly", policy => policy.RequireRole("Encargado"));
+    options.AddPolicy("DeliveryOnly", policy => policy.RequireRole("Delivery"));
+    options.AddPolicy("ClienteOnly", policy => policy.RequireRole("Cliente"));
+});
+
+// --- NUEVO: Configurar sesión ---
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(1); // Duración de la sesión
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 var app = builder.Build();
 
@@ -35,7 +63,6 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -44,8 +71,13 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// --- NUEVO: Habilitar sesión ---
+app.UseSession();
+
+app.UseAuthentication(); // Asegúrate de que Authentication esté antes de Authorization
 app.UseAuthorization();
 
+// Rutas por defecto
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

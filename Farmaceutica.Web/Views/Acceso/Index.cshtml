@@ -57,40 +57,40 @@
                         </div>
 
                         <div class="mt-4">
-                            <form action="index.html">
+                            <form asp-controller="Acceso" asp-action="Login" method="post">
+                                @if (ViewBag.Error != null)
+                                {
+                                    <div class="alert alert-danger">@ViewBag.Error</div>
+                                }
 
                                 <div class="mb-3">
-                                    <label for="username" class="form-label">Usuario</label>
-                                    <input type="text" class="form-control" id="username" placeholder="Ingresa tu usuario">
+                                    <label for="UsuarioNombre" class="form-label">Usuario</label>
+                                    <input type="text" class="form-control" id="UsuarioNombre" name="UsuarioNombre" placeholder="Ingresa tu usuario">
                                 </div>
 
                                 <div class="mb-3">
                                     <div class="float-end">
-                                        <a href="@Url.Action("RestaurarConstrasenia", "Acceso")" class="text-muted">¿Olvidaste tu contraseña?</a>
-
+                                        <a href="@Url.Action("OlvidoContrasenia", "Acceso")" class="text-muted">¿Olvidaste tu contraseña?</a>
                                     </div>
-                                    <label class="form-label" for="password-input">Contraseña</label>
+                                    <label class="form-label" for="Password">Contraseña</label>
                                     <div class="position-relative auth-pass-inputgroup mb-3">
-                                        <input type="password" class="form-control pe-5" placeholder="Ingresa tu contraseña" id="password-input">
+                                        <input type="password" class="form-control pe-5" id="Password" name="Password" placeholder="Ingresa tu contraseña">
                                         <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted" type="button" id="password-addon">
                                             <i class="ri-eye-fill align-middle"></i>
                                         </button>
                                     </div>
                                 </div>
 
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" value="" id="auth-remember-check">
-                                    <label class="form-check-label" for="auth-remember-check">Recuérdame</label>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" name="RememberMe" value="true" id="RememberMe">
+                                    <label class="form-check-label" for="RememberMe">Recuérdame</label>
                                 </div>
 
                                 <div class="mt-4">
-                                    <a href="@Url.Action("Index", "Dashboard")" class="btn btn-success w-100">Iniciar Sesión</a>
-                                    @* <button class="btn btn-success w-100" type="submit">Iniciar Sesión</button> *@
+                                    <button class="btn btn-success w-100" type="submit">Iniciar Sesión</button>
                                 </div>
-
-                                
-
                             </form>
+
 
                         </div>
 

@@ -15,7 +15,17 @@ namespace Farmaceutica.Core.Interfaces
         Task<int> CreateAsync(Usuario usuario);
         Task<int> UpdateAsync(Usuario usuario);
         Task<int> DeleteAsync(int id);
+        Task<Usuario?> GetByUsuarioNombreAsync(string usuarioNombre);
+        Task<bool> ValidarPasswordAsync(Usuario usuario, string password);
 
-        
+        Task<Usuario?> GetByEmailAsync(string email);
+        Task<Usuario?> GetByUsernameAsync(string username);
+        Task<Usuario?> ObtenerPorIdAsync(int id);
+        Task<Usuario?> ObtenerPorCorreoAsync(string correo);
+        Task<Usuario?> ObtenerPorTokenAsync(string token);
+        Task AddAsync(Usuario usuario);
+        Task ActualizarAsync(Usuario usuario);
+
+        Task GuardarTokenAsync(TokenRecuperacion token);
     }
 }

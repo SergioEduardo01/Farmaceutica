@@ -1,4 +1,5 @@
-﻿using Farmaceutica.Core.Entities;
+﻿using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,5 +14,6 @@ namespace Farmaceutica.Core.Interfaces
         Task<Usuario?> GetByIdAsync(int id);
        
         Task<int> DeleteAsync(int id);
+        Task<IEnumerable<ComboClienteDto>> GetComboAsync();
     }
 }

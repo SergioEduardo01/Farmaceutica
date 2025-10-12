@@ -19,6 +19,8 @@ namespace Farmaceutica.Core.Interfaces
         Task<IEnumerable<ProductoProcesarPredictivoDTO>> ConsultarProductosParaProcesar();
         Task<IEnumerable<DatosProcesados>> Procesar();
 
+        Task<IEnumerable<ComboProductoCategoriaDto>> GetComboAsync(int categoria);
+
 
 
 

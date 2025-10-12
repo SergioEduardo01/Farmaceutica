@@ -57,36 +57,50 @@
                         </div>
 
                         <div class="mt-4">
-                            <form action="index.html">
+                            <form asp-action="Register" method="post">
                                 <div class="mb-3">
                                     <label for="email" class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="email" placeholder="Ingresa tu correo">
+                                    <input type="email" name="email" class="form-control" id="email" placeholder="Ingresa tu correo">
                                 </div>
                                 <div class="mb-3">
                                     <label for="username" class="form-label">Usuario</label>
-                                    <input type="text" class="form-control" id="username" placeholder="Ingresa tu usuario">
+                                    <input type="text" name="username" class="form-control" id="username" placeholder="Ingresa tu usuario">
                                 </div>
-
                                 <div class="mb-3">
-                                    
+                                    <label for="nombre" class="form-label">Nombre</label>
+                                    <input type="text" name="nombre" class="form-control" id="nombre" placeholder="Ingresa tu nombre">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="apellido" class="form-label">Apellido</label>
+                                    <input type="text" name="apellido" class="form-control" id="apellido" placeholder="Ingresa tu apellido">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="telefono" class="form-label">Telefono</label>
+                                    <input type="text" name="telefono" class="form-control" id="telefono" placeholder="Ingresa tu telefono">
+                                </div>
+                                <div class="mb-3">
                                     <label class="form-label" for="password-input">Contraseña</label>
                                     <div class="position-relative auth-pass-inputgroup mb-3">
-                                        <input type="password" class="form-control pe-5" placeholder="Ingresa tu contraseña" id="password-input">
+                                        <input type="password" name="password" class="form-control pe-5" placeholder="Ingresa tu contraseña" id="password-input">
                                         <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted" type="button" id="password-addon">
                                             <i class="ri-eye-fill align-middle"></i>
                                         </button>
                                     </div>
                                 </div>
-
-
-
                                 <div class="mt-4">
                                     <button class="btn btn-success w-100" type="submit">Registrarse</button>
                                 </div>
 
-
-
+                                @if (ViewData["Error"] != null)
+                                {
+                                    <div class="alert alert-danger mt-2">@ViewData["Error"]</div>
+                                }
+                                @if (TempData["Success"] != null)
+                                {
+                                    <div class="alert alert-success mt-2">@TempData["Success"]</div>
+                                }
                             </form>
+
 
                         </div>
 

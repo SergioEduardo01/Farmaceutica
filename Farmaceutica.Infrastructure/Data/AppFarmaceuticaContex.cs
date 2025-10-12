@@ -33,6 +33,8 @@ namespace Farmaceutica.Infrastructure.Data
 
         public DbSet<Venta> Ventas { get; set; }
 
+        public DbSet<TokenRecuperacion> TokensRecuperacion { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

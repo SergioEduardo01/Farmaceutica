@@ -146,7 +146,7 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
         }
 
         [HttpGet]
-        public async Task<IActionResult> ComboCategoria()
+        public async Task<IActionResult> ComboCategoria(int categoria)
         {
             var categorias = await _categoriaRepository.GetComboAsync();
             return Json(categorias);

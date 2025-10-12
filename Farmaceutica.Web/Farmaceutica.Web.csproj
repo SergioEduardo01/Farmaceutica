@@ -9,7 +9,6 @@
   <ItemGroup>
     <Folder Include="Controllers\Inventarios\" />
     <Folder Include="Controllers\Delivery\" />
-    <Folder Include="Controllers\Ventas\" />
     <Folder Include="wwwroot\images\about\" />
   </ItemGroup>
 

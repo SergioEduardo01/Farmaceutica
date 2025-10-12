@@ -1,4 +1,10 @@
-﻿<!-- ========== App Menu ========== -->
+﻿@using System.Security.Claims
+
+@{
+    var usuRol = User.FindFirst(ClaimTypes.Role)?.Value ?? "Cliente"; // valor por defecto si algo falla
+}
+
+<!-- ========== App Menu ========== -->
 <div class="app-menu navbar-menu">
     <!-- LOGO -->
     <div class="navbar-brand-box">
@@ -28,124 +34,113 @@
     <div id="scrollbar">
         <div class="container-fluid">
 
-            <div id="two-column-menu">
-            </div>
+            <div id="two-column-menu"></div>
+
             <ul class="navbar-nav" id="navbar-nav">
                 <li class="menu-title"><span data-key="t-menu">Menu</span></li>
+
+                <!-- Dashboard visible para todos -->
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-dashboard-2-line"></i> <span data-key="t-dashboards">Dashboards</span>
                     </a>
                 </li>
-                <!-- end Dashboard Menu -->
-                
-                
 
+                <!-- Inventario visible para todos -->
                 <li class="menu-title"><i class="ri-more-fill"></i> <span data-key="t-pages">Inventario</span></li>
-
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Mant. Inventario</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Lista Inventarios</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Reporte Inventario</span>
                     </a>
                 </li>
 
-
+                <!-- Ventas visible para todos -->
                 <li class="menu-title"><i class="ri-more-fill"></i> <span data-key="t-components">Ventas</span></li>
-
                 <li class="nav-item">
-                    <a class="nav-link menu-link" href="widgets.html">
+                    <a class="nav-link menu-link" href="@Url.Action("Index", "Venta")">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Mant. Ventas</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Lista Ventas</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Reporte Ventas</span>
                     </a>
                 </li>
 
+                <!-- Delivery visible para todos -->
                 <li class="menu-title"><i class="ri-more-fill"></i> <span data-key="t-components">Delivery</span></li>
-
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Panel Ventas</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="widgets.html">
                         <i class="ri-honour-line"></i> <span data-key="t-widgets">Historial de Entregas</span>
                     </a>
                 </li>
 
-                
+                <!-- Mantenimientos solo visible para Administrador -->
+                @if (usuRol == "Administrador")
+                {
+                    <li class="menu-title"><i class="ri-more-fill"></i> <span data-key="t-components">Mantenimientos</span></li>
 
-                <li class="menu-title"><i class="ri-more-fill"></i> <span data-key="t-components">Mantenimientos</span></li>
-
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "Usuarios")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Usuarios</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "Proveedor")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Proveedores</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "Clientes")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Clientes</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "Delivery")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Deliverys</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "Encargado")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Encargado</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "Categoria")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Categorias</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "SubCategoria")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">SubCategorias</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="@Url.Action("Index", "Producto")">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Productos</span>
-                    </a>
-                </li>
-
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Usuarios")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">Usuarios</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Proveedor")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">Proveedores</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Clientes")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">Clientes</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Delivery")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">Deliverys</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Encargado")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">Encargado</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Categoria")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">Categorias</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "SubCategoria")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">SubCategorias</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Producto")">
+                            <i class="ri-honour-line"></i> <span data-key="t-widgets">Productos</span>
+                        </a>
+                    </li>
+                }
             </ul>
         </div>
         <!-- Sidebar -->
