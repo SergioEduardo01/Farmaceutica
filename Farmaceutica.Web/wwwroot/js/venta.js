@@ -1,4 +1,7 @@
-﻿$(document).ready(function () {
+﻿var usu_id = $('#USU_IDx').val();
+console.log("Usuario ID:", usu_id);
+
+$(document).ready(function () {
 
     // ========================================================
     // Inicializar Select2
@@ -6,6 +9,18 @@
     $('#cat_id').select2();
     $('#cli_id').select2();
     $('#prod_id').select2();
+
+
+    $.post("/Venta/Registrar", { usu_id: usu_id }, function (data) {
+        if (data.ok) {
+            console.log("ID generado:", data.id);
+            $('#vent_id').val(data.id);
+        } else {
+            console.error(data.message);
+        }
+    });
+
+
 
     // ========================================================
     // 1️⃣ Cargar clientes al iniciar
@@ -174,10 +189,10 @@ $(document).on("click", "#btnagregar", function () {
         url: "/Venta/GuardarDetalle",
         type: "POST",
         data: {
-            vent_id: vent_id,
-            prod_id: prod_id,
-            prod_pventa: prod_pventa,
-            detv_cant: detv_cant
+            VentId: vent_id,
+            ProdId: prod_id,
+            ProdPVenta: prod_pventa,
+            DetvCant: detv_cant
         },
         success: function (response) {
             console.log("✅ Detalle guardado:", response);

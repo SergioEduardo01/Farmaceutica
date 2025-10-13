@@ -90,17 +90,13 @@ namespace Farmaceutica.Infrastructure.Migrations
                     b.Property<string>("ModificadoPor")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal>("PrecioUnitario")
+                    b.Property<decimal>("Precio")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("ProductoId")
                         .HasColumnType("int");
 
-                    b.Property<string>("StockAplicado")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Subtotal")
+                    b.Property<decimal>("TotalVenta")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("VentaId")
@@ -112,7 +108,7 @@ namespace Farmaceutica.Infrastructure.Migrations
 
                     b.HasIndex("VentaId");
 
-                    b.ToTable("DetalleVentas", (string)null);
+                    b.ToTable("DetalleVentas");
                 });
 
             modelBuilder.Entity("Farmaceutica.Core.Entities.Producto", b =>
@@ -347,56 +343,60 @@ namespace Farmaceutica.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ClienteId")
+                    b.Property<string>("CliCorreo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CliDireccion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CliRuc")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ClienteId")
                         .HasColumnType("int");
 
-                    b.Property<string>("CreadoPor")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("DocumentoTipo")
+                        .HasColumnType("int");
 
-                    b.Property<string>("Estado")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("EncargadoId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("FechaModificacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("FechaVenta")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("GETDATE()");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("MetodoPago")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModificadoPor")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Observaciones")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TipoVenta")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Total")
+                    b.Property<decimal?>("Igv")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("UsuarioId")
+                    b.Property<int>("IsActive")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MetodoPago")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Moneda")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Unidad")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UsuarioId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClienteId");
+
+                    b.HasIndex("EncargadoId");
+
                     b.HasIndex("UsuarioId");
 
-                    b.ToTable("Ventas", (string)null);
+                    b.ToTable("Ventas");
                 });
 
             modelBuilder.Entity("Farmaceutica.Core.Temporales.ProductoTemp", b =>
@@ -525,13 +525,24 @@ namespace Farmaceutica.Infrastructure.Migrations
 
             modelBuilder.Entity("Farmaceutica.Core.Entities.Venta", b =>
                 {
-                    b.HasOne("Farmaceutica.Core.Entities.Usuario", "Usuario")
-                        .WithMany("Ventas")
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("Farmaceutica.Core.Entities.Usuario", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Farmaceutica.Core.Entities.Usuario", "Encargado")
+                        .WithMany()
+                        .HasForeignKey("EncargadoId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Usuario");
+                    b.HasOne("Farmaceutica.Core.Entities.Usuario", null)
+                        .WithMany("Ventas")
+                        .HasForeignKey("UsuarioId");
+
+                    b.Navigation("Cliente");
+
+                    b.Navigation("Encargado");
                 });
 
             modelBuilder.Entity("Farmaceutica.Core.Entities.Categoria", b =>

@@ -15,8 +15,7 @@ namespace Farmaceutica.Core.Entities
         public Producto Producto { get; set; }
 
         public int Cantidad { get; set; }
-        public decimal PrecioUnitario { get; set; }
-        public decimal Subtotal { get; set; }
-        public string StockAplicado { get; set; } // "Local" o "Delivery"
+        public decimal Precio { get; set; }
+        public decimal TotalVenta { get; set; }
     }
 }

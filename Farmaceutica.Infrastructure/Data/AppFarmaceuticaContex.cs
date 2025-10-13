@@ -155,42 +155,7 @@ namespace Farmaceutica.Infrastructure.Data
                       .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // 🔸 Configuración Venta
-            modelBuilder.Entity<Venta>(entity =>
-            {
-                entity.ToTable("Ventas");
-                entity.HasKey(v => v.Id);
-
-                entity.Property(v => v.Total)
-                      .HasColumnType("decimal(18,2)")
-                      .IsRequired();
-
-                entity.Property(v => v.FechaVenta)
-                      .HasDefaultValueSql("GETDATE()");
-
-                entity.HasMany(v => v.DetalleVentas)
-                      .WithOne(dv => dv.Venta)
-                      .HasForeignKey(dv => dv.VentaId)
-                      .OnDelete(DeleteBehavior.Cascade);
-            });
-
-            // 🔸 Configuración DetalleVenta
-            modelBuilder.Entity<DetalleVenta>(entity =>
-            {
-                entity.ToTable("DetalleVentas");
-                entity.HasKey(dv => dv.Id);
-
-                entity.Property(dv => dv.Cantidad)
-                      .IsRequired();
-
-                entity.Property(dv => dv.PrecioUnitario)
-                      .HasColumnType("decimal(18,2)")
-                      .IsRequired();
-
-                entity.Property(dv => dv.Subtotal)
-                      .HasColumnType("decimal(18,2)")
-                      .IsRequired();
-            });
+            
 
             // 🔸 Configuración ProductoTemp (temporal)
             modelBuilder.Entity<ProductoTemp>(entity =>
@@ -226,6 +191,17 @@ namespace Farmaceutica.Infrastructure.Data
 
                 entity.HasIndex(e => e.Codigo);
             });
+            modelBuilder.Entity<Venta>()
+               .HasOne(v => v.Cliente)
+               .WithMany()
+               .HasForeignKey(v => v.ClienteId)
+               .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Venta>()
+                .HasOne(v => v.Encargado)
+                .WithMany()
+                .HasForeignKey(v => v.EncargadoId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
 

@@ -1,4 +1,5 @@
 ﻿using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,9 @@ namespace Farmaceutica.Core.Interfaces
 {
     public interface IventaRepository
     {
-        Task<IEnumerable<ComboCategoriaDto>> GetComboAsync();
+        
+        Task<int> RegistrarVentaAsync(int usuId);
+
+        Task<DetalleVentaDto> RegistrarDetalleVentaAsync(DetalleVentaDto venta);
     }
 }

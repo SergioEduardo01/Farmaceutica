@@ -23,12 +23,19 @@ builder.Services.AddScoped<IDeliveryRepository, DeliveryRepository>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<ISubCategoriaRepository, SubCategoriaRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
-
+builder.Services.AddScoped<IventaRepository, VentaRepository>();
 // Servicios y procesos masivos
 builder.Services.AddScoped<IProductoTempRepository, ProductoTempRepository>();
+
+
+
+// Inyección de dependencias de servicios
 builder.Services.AddScoped<ProcesarExcelService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<VentaService>();
+
+
 
 // Configurar autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
