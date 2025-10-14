@@ -48,5 +48,30 @@ namespace Farmaceutica.Infrastructure.Repositories
 
             return result.FirstOrDefault();
         }
+
+        public TotalesVentaDto CalcularTotalesConSP(int comprId)
+        {
+            // Usando FromSqlRaw para ejecutar el SP y mapear al DTO
+            var resultado = _context.Set<TotalesVentaDto>()
+                .FromSqlRaw("EXEC SP_U_COMPRA_01 @COMPR_ID = {0}", comprId)
+                .AsEnumerable()
+                .FirstOrDefault();
+
+            if (resultado == null)
+                throw new Exception("Venta no encontrada");
+
+            return resultado;
+        }
+
+        public IEnumerable<DetalleVentaListarDto> GetVentaDetalle(int ventId)
+        {
+            var param = new SqlParameter("@COMPR_ID", ventId);
+
+            // Keyless entity mapping
+            return _context.Set<DetalleVentaListarDto>()
+                .FromSqlRaw("EXEC SP_L_COMPRA_01 @COMPR_ID", param)
+                .AsNoTracking()
+                .ToList();
+        }
     }
 }

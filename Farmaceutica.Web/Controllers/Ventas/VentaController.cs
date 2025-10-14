@@ -1,6 +1,7 @@
 ﻿using Farmaceutica.Application.Services;
 using Farmaceutica.Core.DTOs;
 using Farmaceutica.Core.Interfaces;
+using Farmaceutica.Infrastructure.Repositories;
 using Farmaceutica.Web.Controllers.Mantenimentos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -61,6 +62,50 @@ namespace Farmaceutica.Web.Controllers.Ventas
                 return Json(new { ok = false, message = ex.Message });
             }
         }
+
+        [HttpPost]
+        public IActionResult Calculo(int vent_id)
+        {
+            try
+            {
+                var totales = _ventaService.CalcularTotales(vent_id);
+                return Json(totales);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { mensaje = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public IActionResult ListarDetalle(int vent_id)
+        {
+            var datos = _ventaService.ObtenerDetalleVenta(vent_id);
+
+            var data = datos.Select(row => new object[]
+            {
+            row.Categoria,
+            row.Producto,
+            row.Unidad.ToString(), // Enum como string para mostrar
+            row.Precio,
+            row.Cantidad,
+            row.TotalVenta,
+            $"<button type='button' onClick='eliminar({row.Id},{row.VentaId})' " +
+            $"id='{row.Id}' class='btn btn-danger btn-icon waves-effect waves-light'>" +
+            "<i class='ri-delete-bin-5-line'></i></button>"
+            }).ToArray();
+
+            var results = new
+            {
+                sEcho = 1,
+                iTotalRecords = data.Length,
+                iTotalDisplayRecords = data.Length,
+                aaData = data
+            };
+
+            return Json(results);
+        }
+
 
     }
 }

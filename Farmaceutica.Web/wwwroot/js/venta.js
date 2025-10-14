@@ -206,21 +206,17 @@ $(document).on("click", "#btnagregar", function () {
                 data: { vent_id: vent_id },
                 success: function (data) {
                     console.log("💰 Totales calculados:", data);
+                    $("#txtsubtotal").html(data.subtotal);
+                    $("#txtigv").html(data.igv);
+                    $("#txttotal").html(data.total);
 
-                    // Si data viene como string, convertirlo
-                    if (typeof data === "string") {
-                        data = JSON.parse(data);
-                    }
-
-                    $("#txtsubtotal").html(data.VENT_SUBTOTAL);
-                    $("#txtigv").html(data.VENT_IGV);
-                    $("#txttotal").html(data.VENT_TOTAL);
                 },
                 error: function (xhr, status, error) {
                     console.error("❌ Error al calcular totales:", error);
                     console.log("Response:", xhr.responseText);
                 }
             });
+
 
             // =====================================================
             // 3️⃣ Limpiar inputs y refrescar tabla de detalles
@@ -235,3 +231,43 @@ $(document).on("click", "#btnagregar", function () {
         }
     });
 });
+
+
+function listar(vent_id) {
+    $('#table_data').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: "/Venta/ListarDetalle",
+            type: "POST",
+            data: { vent_id: vent_id }
+        },
+        destroy: true,
+        responsive: true,
+        info: true,
+        pageLength: 10,
+        order: [[0, "desc"]],
+        dom: 'Bfrtip',
+        buttons: [
+            'copyHtml5',
+            'excelHtml5',
+            'csvHtml5',
+        ],
+        language: {
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando registros del 0 al 0 de un total de 0 registros",
+            sInfoFiltered: "(filtrado de un total de _MAX_ registros)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        }
+    });
+}

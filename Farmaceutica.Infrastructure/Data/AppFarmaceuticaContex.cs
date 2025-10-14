@@ -1,4 +1,5 @@
-﻿using Farmaceutica.Core.Entities;
+﻿using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Temporales;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -34,6 +35,8 @@ namespace Farmaceutica.Infrastructure.Data
         public DbSet<Venta> Ventas { get; set; }
 
         public DbSet<TokenRecuperacion> TokensRecuperacion { get; set; }
+
+        public DbSet<TotalesVentaDto> TotalesVentaDtos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -202,6 +205,9 @@ namespace Farmaceutica.Infrastructure.Data
                 .WithMany()
                 .HasForeignKey(v => v.EncargadoId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<TotalesVentaDto>().HasNoKey();
+            modelBuilder.Entity<DetalleVentaListarDto>().HasNoKey();
         }
 
 

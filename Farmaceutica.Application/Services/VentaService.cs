@@ -35,5 +35,23 @@ namespace Farmaceutica.Application.Services
 
             return await _ventaRepository.RegistrarDetalleVentaAsync(detalle);
         }
+
+        public TotalesVentaDto CalcularTotales(int comprId)
+        {
+            return _ventaRepository.CalcularTotalesConSP(comprId);
+        }
+
+        public IEnumerable<DetalleVentaListarDto> ObtenerDetalleVenta(int ventaId)
+        {
+            var detalles = _ventaRepository.GetVentaDetalle(ventaId);
+
+            // Convertir Unidad int a enum (si es necesario)
+            foreach (var det in detalles)
+            {
+                det.Unidad = Enum.TryParse<UnidadEnum>(det.Unidad.ToString(), out var u) ? u : UnidadEnum.Unidad;
+            }
+
+            return detalles;
+        }
     }
 }

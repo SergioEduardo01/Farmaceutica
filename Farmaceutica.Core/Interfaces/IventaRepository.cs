@@ -14,5 +14,8 @@ namespace Farmaceutica.Core.Interfaces
         Task<int> RegistrarVentaAsync(int usuId);
 
         Task<DetalleVentaDto> RegistrarDetalleVentaAsync(DetalleVentaDto venta);
+
+        TotalesVentaDto CalcularTotalesConSP(int comprId);
+        IEnumerable<DetalleVentaListarDto> GetVentaDetalle(int ventaId);
     }
 }

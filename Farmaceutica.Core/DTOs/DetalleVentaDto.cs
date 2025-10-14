@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+
 
 namespace Farmaceutica.Core.DTOs
 {
+    [Keyless]
     public class DetalleVentaDto
     {
         public int VentId { get; set; }

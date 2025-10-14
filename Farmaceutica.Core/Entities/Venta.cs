@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using System;
 using System.Collections.Generic;
 
 namespace Farmaceutica.Core.Entities
@@ -63,4 +64,6 @@ namespace Farmaceutica.Core.Entities
         NotaCrédito = 4,
         NotaDébito = 5
     }
+
+    
 }
