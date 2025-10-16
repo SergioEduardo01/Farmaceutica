@@ -28,6 +28,8 @@ namespace Farmaceutica.Core.Entities
         public decimal? Igv { get; set; }
         public decimal? Total { get; set; }
 
+        public string? Comentario { get; set; }
+
         public int IsActive { get; set; }
 
         public DateTime FechaCreacion { get; set; }

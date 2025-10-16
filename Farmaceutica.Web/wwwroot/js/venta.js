@@ -166,6 +166,7 @@ $(document).ready(function () {
 
 
 
+
 $(document).on("click", "#btnagregar", function () {
     var vent_id = $("#vent_id").val();
     var prod_id = $("#prod_id").val();
@@ -271,3 +272,141 @@ function listar(vent_id) {
         }
     });
 }
+
+
+
+
+$(document).on("click", "#btnguardar", function () {
+    var vent_id = $("#vent_id").val();
+    var pag_id = $("#pag_id").val();
+    var cli_id = $("#cli_id").val();
+    var cli_ruc = $("#cli_ruc").val();
+    var cli_direcc = $("#cli_direcc").val();
+    var cli_correo = $("#cli_correo").val();
+    var vent_coment = $("#vent_coment").val();
+    var mon_id = $("#mon_id").val();
+
+    console.log("🟢 Datos recogidos:", {
+        vent_id, pag_id, cli_id, cli_ruc, cli_direcc, cli_correo, vent_coment, mon_id
+    });
+
+    if (pag_id == '0' || cli_id == '0' || mon_id == '0') {
+        console.warn("⚠️ Error: Campos vacíos");
+        swal.fire({ title: "Venta", text: "Error: Campos vacíos", icon: "error" });
+        return;
+    }
+
+    // Primero calculamos totales
+    console.log("🔹 Llamando a /Venta/Calculo para vent_id:", vent_id);
+    $.post("/Venta/Calculo", { vent_id: vent_id }, function (data) {
+        console.log("💰 Totales recibidos:", data);
+
+        if (!data.total || data.total == 0) {
+            console.warn("⚠️ Error: No existe detalle");
+            swal.fire({ title: "Venta", text: "Error: No existe detalle", icon: "error" });
+        } else {
+            // Luego guardamos la venta
+            console.log("🔹 Llamando a /Venta/GuardarVenta con los datos:", {
+                VentId: vent_id,
+                PagId: pag_id,
+                CliId: cli_id,
+                CliRuc: cli_ruc,
+                CliDirecc: cli_direcc,
+                CliCorreo: cli_correo,
+                VentComent: vent_coment,
+                MonId: mon_id
+            });
+
+            $.post("/Venta/GuardarVenta", {
+                VentId: vent_id,
+                PagId: pag_id,
+                CliId: cli_id,
+                CliRuc: cli_ruc,
+                CliDirecc: cli_direcc,
+                CliCorreo: cli_correo,
+                VentComent: vent_coment,
+                MonId: mon_id
+            }, function (resp) {
+                console.log("✅ Respuesta de GuardarVenta:", resp);
+
+                if (resp.ok) {
+                    swal.fire({
+                        title: "Venta",
+                        text: resp.message,
+                        icon: "success",
+                        footer: `<a href='/Venta/Ver?v=${vent_id}' target='_blank'>Ver documento</a>`
+                    });
+                } else {
+                    console.error("❌ Error en GuardarVenta:", resp.message);
+                    swal.fire({ title: "Error", text: resp.message, icon: "error" });
+                }
+            }).fail(function (xhr, status, error) {
+                console.error("❌ Fallo en AJAX GuardarVenta:", { xhr, status, error });
+                swal.fire({ title: "Error", text: "Error al guardar la venta", icon: "error" });
+            });
+        }
+    }).fail(function (xhr, status, error) {
+        console.error("❌ Fallo en AJAX Calculo:", { xhr, status, error });
+        swal.fire({ title: "Error", text: "Error al calcular totales", icon: "error" });
+    });
+});
+
+
+
+function eliminar(detv_id, vent_id) {
+    swal.fire({
+        title: "Eliminar!",
+        text: "Desea Eliminar el Registro?",
+        icon: "error",
+        confirmButtonText: "Si",
+        showCancelButton: true,
+        cancelButtonText: "No",
+    }).then((result) => {
+        if (result.value) {
+
+            console.log("🔹 Eliminando detalle:", detv_id);
+
+            // 1️⃣ Eliminar detalle
+            $.post("/Venta/EliminarDetalle", { detv_id: detv_id }, function (resp) {
+                console.log("✅ Respuesta EliminarDetalle:", resp);
+
+                if (resp.ok) {
+
+                    // 2️⃣ Recalcular totales
+                    $.post("/Venta/Calculo", { vent_id: vent_id }, function (totales) {
+                        console.log("💰 Totales recalculados:", totales);
+
+                        $('#txtsubtotal').html(totales.subtotal);
+                        $('#txtigv').html(totales.igv);
+                        $('#txttotal').html(totales.total);
+
+                        // 3️⃣ Refrescar tabla de detalles
+                        listar(vent_id);
+
+                        // 4️⃣ Mensaje final
+                        swal.fire({
+                            title: 'Venta',
+                            text: 'Registro Eliminado',
+                            icon: 'success'
+                        });
+                    }).fail(function (xhr, status, error) {
+                        console.error("❌ Error recalculando totales:", { xhr, status, error });
+                        swal.fire({ title: "Error", text: "No se pudo recalcular totales", icon: "error" });
+                    });
+
+                } else {
+                    swal.fire({ title: "Error", text: resp.message, icon: "error" });
+                }
+            }).fail(function (xhr, status, error) {
+                console.error("❌ Error eliminando detalle:", { xhr, status, error });
+                swal.fire({ title: "Error", text: "No se pudo eliminar el detalle", icon: "error" });
+            });
+        }
+    });
+}
+
+
+
+$(document).on("click", "#btnlimpiar", function () {
+    location.reload();
+});

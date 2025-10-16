@@ -22,6 +22,54 @@ namespace Farmaceutica.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Farmaceutica.Core.DTOs.DetalleVentaListarDto", b =>
+                {
+                    b.Property<int?>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Precio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Producto")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("TotalVenta")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Unidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VentaId")
+                        .HasColumnType("int");
+
+                    b.ToTable("DetalleVentaListarDto");
+                });
+
+            modelBuilder.Entity("Farmaceutica.Core.DTOs.TotalesVentaDto", b =>
+                {
+                    b.Property<decimal?>("Igv")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.ToTable("TotalesVentaDtos");
+                });
+
             modelBuilder.Entity("Farmaceutica.Core.Entities.Categoria", b =>
                 {
                     b.Property<int>("Id")
@@ -354,6 +402,9 @@ namespace Farmaceutica.Infrastructure.Migrations
 
                     b.Property<int?>("ClienteId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Comentario")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("DocumentoTipo")
                         .HasColumnType("int");

@@ -78,6 +78,14 @@ namespace Farmaceutica.Web.Controllers.Ventas
         }
 
         [HttpPost]
+        public async Task<IActionResult> EliminarDetalle(int detv_id)
+        {
+            await _ventaService.EliminarDetalleVentaAsync(detv_id);
+            return Json(new { ok = true, message = "Detalle eliminado correctamente" });
+        }
+
+
+        [HttpPost]
         public IActionResult ListarDetalle(int vent_id)
         {
             var datos = _ventaService.ObtenerDetalleVenta(vent_id);
@@ -104,6 +112,34 @@ namespace Farmaceutica.Web.Controllers.Ventas
             };
 
             return Json(results);
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> GuardarVenta([FromForm] VentaGuardarDto dto)
+        {
+            try
+            {
+                await _ventaService.GuardarVentaAsync(dto);
+
+                return Json(new
+                {
+                    ok = true,
+                    message = $"Venta registrada correctamente con Nro: V-{dto.VentId}"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { ok = false, message = ex.Message });
+            }
+        }
+
+
+        public IActionResult Ver(int v)
+        {
+            var model = _ventaService.ObtenerVentaParaVista(v);
+            if (model == null) return NotFound("Venta no encontrada");
+            return View(model);
         }
 
 

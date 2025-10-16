@@ -89,7 +89,7 @@ namespace Farmaceutica.Application.Services
 
             await _usuarioRepository.GuardarTokenAsync(tokenRec);
 
-            string link = $"https://tusitio.com/Acceso/RestaurarConstrasenia?token={token}";
+            string link = $"https://fersoftweb.com/Acceso/RestaurarConstrasenia?token={token}";
             string html = $@"
                 <h3>Restablecimiento de contraseña</h3>
                 <p>Hola {usuario.UsuarioNombre},</p>

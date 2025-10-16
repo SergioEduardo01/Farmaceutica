@@ -17,5 +17,12 @@ namespace Farmaceutica.Core.Interfaces
 
         TotalesVentaDto CalcularTotalesConSP(int comprId);
         IEnumerable<DetalleVentaListarDto> GetVentaDetalle(int ventaId);
+        Task GuardarVentaAsync(VentaGuardarDto dto);
+        Task EliminarDetalleVentaAsync(int detv_id);
+
+        Venta ObtenerVentaPorId(int id);
+        List<DetalleVentaFacturaDto> ListarDetalleVenta(int ventaId);
+        string? ObtenerNombrePorId(int encargadoId);
+        string? ObtenerNombrePorId(int? clienteId);
     }
 }

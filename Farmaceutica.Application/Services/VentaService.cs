@@ -1,5 +1,6 @@
 ﻿using Farmaceutica.Core.DTOs;
 using Farmaceutica.Core.Entities;
+using Farmaceutica.Core.Enums;
 using Farmaceutica.Core.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -41,6 +42,11 @@ namespace Farmaceutica.Application.Services
             return _ventaRepository.CalcularTotalesConSP(comprId);
         }
 
+
+        public async Task EliminarDetalleVentaAsync(int detv_id)
+        {
+            await _ventaRepository.EliminarDetalleVentaAsync(detv_id);
+        }
         public IEnumerable<DetalleVentaListarDto> ObtenerDetalleVenta(int ventaId)
         {
             var detalles = _ventaRepository.GetVentaDetalle(ventaId);
@@ -53,5 +59,58 @@ namespace Farmaceutica.Application.Services
 
             return detalles;
         }
+
+        public async Task GuardarVentaAsync(VentaGuardarDto dto)
+        {
+            await _ventaRepository.GuardarVentaAsync(dto);
+        }
+
+        public VentaVerViewModel ObtenerVentaParaVista(int id)
+        {
+            var venta = _ventaRepository.ObtenerVentaPorId(id);
+            if (venta == null) return null;
+
+            var detalles = _ventaRepository.ListarDetalleVenta(id);
+
+            var detallesDto = detalles.Select(d => new DetalleVentaFacturaDto
+            {
+                Categoria = d.Categoria ?? "Sin Categoria",
+                ProductoNombre = d.ProductoNombre ?? "Sin Producto",
+                Unidad = d.Unidad ?? "UND",
+                PrecioUnitario = d.PrecioUnitario,
+                Cantidad = d.Cantidad,
+                TotalVenta = d.TotalVenta
+            }).ToList();
+
+            // Obtener nombre del cliente desde el id
+            string cliNombre = _ventaRepository.ObtenerNombrePorId(venta.ClienteId) ?? "Sin Cliente";
+
+            // Obtener nombre del encargado desde el id
+            string usuNombre = _ventaRepository.ObtenerNombrePorId(venta.EncargadoId) ?? "Sin Usuario";
+
+            var model = new VentaVerViewModel
+            {
+                VentaId = venta.Id,
+                Fecha = venta.FechaCreacion,
+                CliNom = cliNombre,
+                CliRuc = venta.CliRuc ?? "-",
+                CliDirecc = venta.CliDireccion ?? "-",
+                CliCorreo = venta.CliCorreo ?? "-",
+                UsuNom = usuNombre,
+                MonNom = venta.Moneda.ToString(),
+                PagNom = venta.MetodoPago.ToString(),
+                Subtotal = venta.Subtotal.GetValueOrDefault(),
+                Igv = venta.Igv.GetValueOrDefault(),
+                Total = venta.Total.GetValueOrDefault(),
+                Comentario = venta.Comentario ?? "-",
+                Detalles = detallesDto
+            };
+
+            return model;
+        }
+
+
+
+
     }
 }
