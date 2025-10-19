@@ -24,5 +24,10 @@ namespace Farmaceutica.Core.Interfaces
         List<DetalleVentaFacturaDto> ListarDetalleVenta(int ventaId);
         string? ObtenerNombrePorId(int encargadoId);
         string? ObtenerNombrePorId(int? clienteId);
+
+        Task<IEnumerable<VentaDto>> GetAllAsync();
+        Task<List<MostrarVentaDTO>> GetByIdAsync(int id);
+
+        Task<IEnumerable<ProductosVendidosDTO>> GetProductosVendidosAsync(DateTime? fechaInicio, DateTime? fechaFin);
     }
 }

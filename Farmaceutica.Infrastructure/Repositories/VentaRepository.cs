@@ -3,8 +3,10 @@ using Farmaceutica.Core.DTOs;
 using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Interfaces;
 using Farmaceutica.Infrastructure.Data;
+using Farmaceutica.Infrastructure.Migrations;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,10 +18,11 @@ namespace Farmaceutica.Infrastructure.Repositories
     public class VentaRepository : IventaRepository
     {
         private readonly AppFarmaceuticaContex _context;
-
-        public VentaRepository(AppFarmaceuticaContex context)
+        private readonly ILogger<VentaRepository> _logger;
+        public VentaRepository(AppFarmaceuticaContex context, ILogger<VentaRepository> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public async Task<DetalleVentaDto> RegistrarDetalleVentaAsync(DetalleVentaDto detalle)
@@ -142,5 +145,113 @@ namespace Farmaceutica.Infrastructure.Repositories
 
             return usuario?.Nombre; // Retorna null si no existe
         }
+
+        public async Task<IEnumerable<VentaDto>> GetAllAsync()
+        {
+            try
+            {
+                // Parámetro seguro para el procedimiento almacenado
+                var paramOperacion = new SqlParameter("@Operacion", "LISTAR");
+
+                // Ejecuta el procedimiento almacenado y mapea directamente a VentaDto
+                var ventas = await _context.Database
+                    .SqlQueryRaw<VentaDto>("EXEC VENTA @Operacion", paramOperacion)
+                    .ToListAsync();
+
+                return ventas;
+            }
+            catch (SqlException sqlEx)
+            {
+                _logger.LogError(sqlEx, "Error SQL al ejecutar el procedimiento VENTA");
+                return Enumerable.Empty<VentaDto>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error general al obtener la lista de ventas");
+                return Enumerable.Empty<VentaDto>();
+            }
+        }
+
+
+        public async Task<List<MostrarVentaDTO>> GetByIdAsync(int id)
+        {
+            try
+            {
+                var paramOperacion = new SqlParameter("@Operacion", "DETALLE");
+                var paramVentaId = new SqlParameter("@Venta_id", id);
+
+                var ventas = await _context.Database
+                    .SqlQueryRaw<MostrarVentaDTO>(
+                        "EXEC VENTA @Operacion, @Venta_id",
+                        paramOperacion,
+                        paramVentaId
+                    )
+                    .ToListAsync();
+
+                return ventas; // Devuelve toda la lista
+            }
+            catch (SqlException sqlEx)
+            {
+                _logger.LogError(sqlEx, "Error SQL al ejecutar el procedimiento VENTA con Venta_id={id}", id);
+                return new List<MostrarVentaDTO>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error general al obtener los datos de venta");
+                return new List<MostrarVentaDTO>();
+            }
+        }
+
+
+        //public async Task<IEnumerable<ProductosVendidosDTO>> GetProductosVendidosAsync(DateTime? fechaInicio, DateTime? fechaFin)
+        //{
+        //    // Definir el mínimo válido para SQL Server
+        //    DateTime sqlMinDate = (DateTime)System.Data.SqlTypes.SqlDateTime.MinValue;
+
+        //    // Validar fechas antes de enviar
+        //    var validFechaInicio = (fechaInicio.HasValue && fechaInicio.Value >= sqlMinDate)
+        //                           ? fechaInicio.Value
+        //                           : (object)DBNull.Value;
+
+        //    var validFechaFin = (fechaFin.HasValue && fechaFin.Value >= sqlMinDate)
+        //                        ? fechaFin.Value
+        //                        : (object)DBNull.Value;
+
+        //    var paramInicio = new SqlParameter("@FechaInicio", validFechaInicio);
+        //    var paramFin = new SqlParameter("@FechaFin", validFechaFin);
+        //    var paramOperacion = new SqlParameter("@Operacion", "REPORTE");
+
+        //    // Ejecutar SP
+        //    return await _context.Database
+        //        .SqlQueryRaw<ProductosVendidosDTO>("EXEC VENTA @Operacion,@FechaInicio, @FechaFin",
+        //                                           paramOperacion, paramInicio, paramFin)
+        //        .ToListAsync();
+        //}
+        public async Task<IEnumerable<ProductosVendidosDTO>> GetProductosVendidosAsync(DateTime? fechaInicio, DateTime? fechaFin)
+        {
+            DateTime sqlMinDate = (DateTime)System.Data.SqlTypes.SqlDateTime.MinValue;
+
+            var validFechaInicio = (fechaInicio.HasValue && fechaInicio.Value >= sqlMinDate)
+                                   ? fechaInicio.Value
+                                   : (object)DBNull.Value;
+
+            var validFechaFin = (fechaFin.HasValue && fechaFin.Value >= sqlMinDate)
+                                ? fechaFin.Value
+                                : (object)DBNull.Value;
+
+            var paramOperacion = new SqlParameter("@Operacion", "REPORTE");
+            var paramFechaInicio = new SqlParameter("@FechaInicio", validFechaInicio);
+            var paramFechaFin = new SqlParameter("@FechaFin", validFechaFin);
+
+            return await _context.Database
+                .SqlQueryRaw<ProductosVendidosDTO>(
+                    "EXEC VENTA @Operacion = @Operacion, @FechaInicio = @FechaInicio, @FechaFin = @FechaFin",
+                    paramOperacion, paramFechaInicio, paramFechaFin)
+                .ToListAsync();
+        }
+
+
+
+
     }
 }

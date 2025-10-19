@@ -208,6 +208,11 @@ namespace Farmaceutica.Infrastructure.Data
 
             modelBuilder.Entity<TotalesVentaDto>().HasNoKey();
             modelBuilder.Entity<DetalleVentaListarDto>().HasNoKey();
+            modelBuilder.Entity<ProductosVendidosDTO>(entity =>
+            {
+                entity.HasNoKey(); // <-- clave primaria no requerida
+                entity.Property(e => e.PorcentajeVendido).HasColumnType("decimal(5,2)"); // opcional
+            });
         }
 
 
