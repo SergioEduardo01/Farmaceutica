@@ -22,10 +22,12 @@ namespace Farmaceutica.Core.Entities
         public string? Imagen { get; set; }
 
         public ICollection<DetalleVenta> DetalleVentas { get; set; }
+        public ICollection<DetalleCompra> DetalleCompras { get; set; }
 
         public Producto()
         {
             DetalleVentas = new HashSet<DetalleVenta>();
+            DetalleCompras = new HashSet<DetalleCompra>();
         }
     }
 }

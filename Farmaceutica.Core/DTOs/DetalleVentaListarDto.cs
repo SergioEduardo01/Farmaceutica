@@ -26,7 +26,18 @@ namespace Farmaceutica.Core.DTOs
         public int ProductoId { get; set; }
     }
 
-
+    public class DetalleCompraListarDto
+    {
+        public int Id { get; set; }
+        public string Categoria { get; set; }
+        public string Producto { get; set; }
+        public UnidadEnum? Unidad { get; set; } // enum nullable
+        public decimal? Precio { get; set; }    // decimal nullable
+        public int? Cantidad { get; set; }      // int nullable
+        public decimal? TotalCompra { get; set; } // decimal nullable
+        public int CompraId { get; set; }
+        public int ProductoId { get; set; }
+    }
 
 
 }

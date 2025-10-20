@@ -207,6 +207,36 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
         }
 
         [HttpPost]
+        public async Task<IActionResult> MostrarCompra(int prod_id)
+        {
+            try
+            {
+                var producto = await _productoRepository.GetByIdAsync(prod_id);
+                if (producto == null)
+                    return Json(new { success = false, message = "Producto no encontrado" });
+
+                return Json(new
+                {
+                    success = true,
+                    producto.Id,
+                    producto.Descripcion,
+                    producto.Nombre,
+                    producto.Precio,
+                    producto.StockTotal,
+                    producto.StockLocal,
+                    producto.StockDelivery,
+                    producto.Codigo,
+                    Imagen = string.IsNullOrEmpty(producto.Imagen) ? "producto.png" : producto.Imagen
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener producto");
+                return Json(new { success = false, message = "Error interno" });
+            }
+        }
+
+        [HttpPost]
         public async Task<IActionResult> Eliminar(int id)
         {
             try

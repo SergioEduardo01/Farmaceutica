@@ -14,12 +14,12 @@ namespace Farmaceutica.Core.Entities
         public Usuario? Encargado { get; set; }
 
         // Todo lo demás opcional
-        public int? ClienteId { get; set; }
-        public Usuario? Cliente { get; set; }
+        public int? ProveedorId { get; set; }
+        public Usuario? Proveedor { get; set; }
 
-        public string? CliRuc { get; set; }
-        public string? CliDireccion { get; set; }
-        public string? CliCorreo { get; set; }
+        public string? ProvRuc { get; set; }
+        public string? ProvDireccion { get; set; }
+        public string? ProvCorreo { get; set; }
 
         public MetodoPago? MetodoPago { get; set; } // enum nullable
         public Moneda? Moneda { get; set; } // enum nullable

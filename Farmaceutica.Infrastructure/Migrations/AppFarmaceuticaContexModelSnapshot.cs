@@ -22,6 +22,40 @@ namespace Farmaceutica.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Farmaceutica.Core.DTOs.DetalleCompraListarDto", b =>
+                {
+                    b.Property<int?>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CompraId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Precio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Producto")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("TotalCompra")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Unidad")
+                        .HasColumnType("int");
+
+                    b.ToTable("DetalleCompraListarDto");
+                });
+
             modelBuilder.Entity("Farmaceutica.Core.DTOs.DetalleVentaListarDto", b =>
                 {
                     b.Property<int?>("Cantidad")
@@ -54,6 +88,52 @@ namespace Farmaceutica.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.ToTable("DetalleVentaListarDto");
+                });
+
+            modelBuilder.Entity("Farmaceutica.Core.DTOs.ProductosVendidosDTO", b =>
+                {
+                    b.Property<int?>("CantidadVendida")
+                        .HasColumnType("int")
+                        .HasColumnName("CANTIDAD VENDIDA");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("CATEGORIA");
+
+                    b.Property<decimal?>("PorcentajeVendido")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("PORCENTAJE VENDIDO");
+
+                    b.Property<string>("Producto")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("PRODUCTO");
+
+                    b.Property<int?>("StockLocal")
+                        .HasColumnType("int")
+                        .HasColumnName("STOCK LOCAL");
+
+                    b.Property<string>("Subcategoria")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("SUBCATEGORIA");
+
+                    b.ToTable("ProductosVendidosDTO");
+                });
+
+            modelBuilder.Entity("Farmaceutica.Core.DTOs.TotalesCompraDto", b =>
+                {
+                    b.Property<decimal?>("Igv")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.ToTable("TotalesCompraDto");
                 });
 
             modelBuilder.Entity("Farmaceutica.Core.DTOs.TotalesVentaDto", b =>
@@ -110,6 +190,115 @@ namespace Farmaceutica.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categorias", (string)null);
+                });
+
+            modelBuilder.Entity("Farmaceutica.Core.Entities.Compra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comentario")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DocumentoTipo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EncargadoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("Igv")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("IsActive")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MetodoPago")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Moneda")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProvCorreo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProvDireccion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProvRuc")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ProveedorId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Unidad")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EncargadoId");
+
+                    b.HasIndex("ProveedorId");
+
+                    b.ToTable("Compras");
+                });
+
+            modelBuilder.Entity("Farmaceutica.Core.Entities.DetalleCompra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompraId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreadoPor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalCompra")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompraId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("DetalleCompra");
                 });
 
             modelBuilder.Entity("Farmaceutica.Core.Entities.DetalleVenta", b =>
@@ -514,6 +703,43 @@ namespace Farmaceutica.Infrastructure.Migrations
                     b.ToTable("ProductoTemp", (string)null);
                 });
 
+            modelBuilder.Entity("Farmaceutica.Core.Entities.Compra", b =>
+                {
+                    b.HasOne("Farmaceutica.Core.Entities.Usuario", "Encargado")
+                        .WithMany()
+                        .HasForeignKey("EncargadoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Farmaceutica.Core.Entities.Usuario", "Proveedor")
+                        .WithMany()
+                        .HasForeignKey("ProveedorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Encargado");
+
+                    b.Navigation("Proveedor");
+                });
+
+            modelBuilder.Entity("Farmaceutica.Core.Entities.DetalleCompra", b =>
+                {
+                    b.HasOne("Farmaceutica.Core.Entities.Compra", "Compra")
+                        .WithMany("DetalleCompras")
+                        .HasForeignKey("CompraId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Farmaceutica.Core.Entities.Producto", "Producto")
+                        .WithMany("DetalleCompras")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Compra");
+
+                    b.Navigation("Producto");
+                });
+
             modelBuilder.Entity("Farmaceutica.Core.Entities.DetalleVenta", b =>
                 {
                     b.HasOne("Farmaceutica.Core.Entities.Producto", "Producto")
@@ -603,8 +829,15 @@ namespace Farmaceutica.Infrastructure.Migrations
                     b.Navigation("SubCategorias");
                 });
 
+            modelBuilder.Entity("Farmaceutica.Core.Entities.Compra", b =>
+                {
+                    b.Navigation("DetalleCompras");
+                });
+
             modelBuilder.Entity("Farmaceutica.Core.Entities.Producto", b =>
                 {
+                    b.Navigation("DetalleCompras");
+
                     b.Navigation("DetalleVentas");
                 });
 

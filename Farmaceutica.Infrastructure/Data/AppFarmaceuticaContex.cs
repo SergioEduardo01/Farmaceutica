@@ -38,6 +38,9 @@ namespace Farmaceutica.Infrastructure.Data
 
         public DbSet<TotalesVentaDto> TotalesVentaDtos { get; set; }
 
+        //Proceso de Compra / Inventarios
+        public DbSet<Compra> Compras { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -156,6 +159,11 @@ namespace Farmaceutica.Infrastructure.Data
                       .WithOne(dv => dv.Producto)
                       .HasForeignKey(dv => dv.ProductoId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(p => p.DetalleCompras)
+                      .WithOne(dv => dv.Producto)
+                      .HasForeignKey(dv => dv.ProductoId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
 
             
@@ -213,6 +221,22 @@ namespace Farmaceutica.Infrastructure.Data
                 entity.HasNoKey(); // <-- clave primaria no requerida
                 entity.Property(e => e.PorcentajeVendido).HasColumnType("decimal(5,2)"); // opcional
             });
+
+            //Proceso de Compra / Inventarios
+            modelBuilder.Entity<Compra>()
+               .HasOne(v => v.Proveedor)
+               .WithMany()
+               .HasForeignKey(v => v.ProveedorId)
+               .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Compra>()
+                .HasOne(v => v.Encargado)
+                .WithMany()
+                .HasForeignKey(v => v.EncargadoId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TotalesCompraDto>().HasNoKey();
+
+            modelBuilder.Entity<DetalleCompraListarDto>().HasNoKey();
         }
 
 

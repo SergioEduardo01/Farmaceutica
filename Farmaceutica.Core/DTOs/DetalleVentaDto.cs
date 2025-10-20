@@ -16,4 +16,14 @@ namespace Farmaceutica.Core.DTOs
         public decimal ProdPVenta { get; set; }
         public int DetvCant { get; set; }
     }
+
+
+    [Keyless]
+    public class DetalleCompraDto
+    {
+        public int ComprId { get; set; }
+        public int ProdId { get; set; }
+        public decimal ProdPCompra { get; set; }
+        public int DetcCant { get; set; }
+    }
 }

@@ -14,4 +14,12 @@ namespace Farmaceutica.Core.DTOs
         public decimal? Igv { get; set; }
         public decimal? Total { get; set; }
     }
+
+    [Keyless]
+    public class TotalesCompraDto
+    {
+        public decimal? Subtotal { get; set; }
+        public decimal? Igv { get; set; }
+        public decimal? Total { get; set; }
+    }
 }

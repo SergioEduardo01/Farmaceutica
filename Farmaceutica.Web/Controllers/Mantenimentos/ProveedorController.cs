@@ -1,4 +1,5 @@
 ﻿using Farmaceutica.Core.Interfaces;
+using Farmaceutica.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -119,6 +120,13 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
                 _logger.LogError(ex, "Error al eliminar proveedor");
                 return Json(new { success = false, message = "Error interno" });
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ComboProveedores()
+        {
+            var proveedores = await _ProveedorRepository.GetComboAsync();
+            return Json(proveedores);
         }
     }
 }

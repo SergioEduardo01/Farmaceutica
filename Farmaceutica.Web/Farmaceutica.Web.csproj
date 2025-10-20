@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\Inventarios\" />
     <Folder Include="Controllers\Delivery\" />
     <Folder Include="wwwroot\images\about\" />
   </ItemGroup>

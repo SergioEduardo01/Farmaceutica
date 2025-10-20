@@ -24,6 +24,7 @@ builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<ISubCategoriaRepository, SubCategoriaRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<IventaRepository, VentaRepository>();
+builder.Services.AddScoped<ICompraRepository, CompraRepository>();
 // Servicios y procesos masivos
 builder.Services.AddScoped<IProductoTempRepository, ProductoTempRepository>();
 
@@ -34,6 +35,7 @@ builder.Services.AddScoped<ProcesarExcelService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<VentaService>();
+builder.Services.AddScoped<CompraService>();
 
 
 
