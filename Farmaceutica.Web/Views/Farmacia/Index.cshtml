@@ -1,0 +1,280 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    Layout = "~/Views/Shared/_LayoutFarmacia.cshtml";
+}
+
+<section class="section bg-light">
+    
+    <div class="container">
+
+        <!-- FILTROS Y BUSCADOR -->
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <input type="text" id="buscador-productos" class="form-control" placeholder="Buscar producto">
+            </div>
+            <div class="col-md-3">
+                <select id="filtro-categoria" class="form-select">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="number" id="precio-min" class="form-control" placeholder="Precio min">
+            </div>
+            <div class="col-md-3">
+                <input type="number" id="precio-max" class="form-control" placeholder="Precio max">
+            </div>
+        </div>
+
+        <!-- CONTENEDOR DE PRODUCTOS -->
+        <div class="row" id="productos-container">
+            <!-- Las tarjetas se generan aquí -->
+        </div>
+
+        <!-- PAGINACIÓN -->
+        <div class="row mt-3">
+            <div class="col text-center">
+                <button id="prev-page" class="btn btn-secondary me-2">Anterior</button>
+                <span id="pagina-actual">1</span>
+                <button id="next-page" class="btn btn-secondary ms-2">Siguiente</button>
+            </div>
+        </div>
+
+    </div><!-- end container -->
+</section>
+
+<!-- Carrito flotante -->
+<button id="carrito-flotante" class="btn btn-primary position-fixed"
+        style="bottom:20px; right:20px; border-radius:50%; width:60px; height:60px; font-size:20px; z-index:999;">
+    🛒 <span id="cantidad-carrito" class="badge bg-danger">0</span>
+</button>
+
+<!-- Modal de carrito -->
+<div class="modal fade" id="modal-carrito" tabindex="-1" aria-labelledby="modalCarritoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCarritoLabel">Tu Carrito</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-striped" id="tabla-carrito-modal">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Productos se agregarán aquí -->
+                    </tbody>
+                </table>
+                <div class="text-end fw-bold fs-5 mt-3">Total: $<span id="total-carrito">0.00</span></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="vaciar-carrito">Vaciar Carrito</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-success" id="btn-pagar">Pagar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+        let productos = [];
+        let productosFiltrados = [];
+        let paginaActual = 1;
+        const productosPorPagina = 8;
+        let carrito = {}; // {id: {nombre, precio, cantidad}}
+
+        // Cargar productos desde backend
+        async function cargarProductos() {
+            try {
+                const response = await fetch('@Url.Action("Listar", "Farmacia")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                productos = await response.json();
+
+                llenarCategorias();
+                aplicarFiltros();
+            } catch (error) {
+                alert('Error al cargar los productos');
+                console.error(error);
+            }
+        }
+
+        // Llenar select de categorías
+        function llenarCategorias() {
+            const categorias = [...new Set(productos.map(p => p.categoria))];
+            const select = document.getElementById('filtro-categoria');
+            categorias.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+        }
+
+        // Aplicar filtros y búsqueda
+        function aplicarFiltros() {
+            const buscador = document.getElementById('buscador-productos').value.toLowerCase();
+            const categoria = document.getElementById('filtro-categoria').value;
+            const precioMin = parseFloat(document.getElementById('precio-min').value) || 0;
+            const precioMax = parseFloat(document.getElementById('precio-max').value) || Infinity;
+
+            productosFiltrados = productos.filter(p =>
+                p.nombre.toLowerCase().includes(buscador) &&
+                (categoria === '' || p.categoria === categoria) &&
+                p.precio >= precioMin &&
+                p.precio <= precioMax
+            );
+
+            paginaActual = 1;
+            mostrarProductos();
+        }
+
+        // Mostrar productos por página
+        function mostrarProductos() {
+            const container = document.getElementById('productos-container');
+            container.innerHTML = '';
+
+            const inicio = (paginaActual - 1) * productosPorPagina;
+            const fin = inicio + productosPorPagina;
+            const paginaProductos = productosFiltrados.slice(inicio, fin);
+
+            paginaProductos.forEach(producto => {
+                const div = document.createElement('div');
+                div.className = 'col-lg-3 col-md-6 mb-4';
+                div.innerHTML = `
+                    <div class="card product-card shadow-sm card-animate position-relative overflow-hidden">
+                        <span class="badge bg-success position-absolute top-0 start-0 m-2">🚚 Envío Gratis</span>
+                        <div class="bookmark-icon position-absolute top-0 end-0 p-2">
+                            <button type="button" class="btn btn-icon btn-light rounded-circle shadow-sm" data-bs-toggle="button" aria-pressed="false">
+                                <i class="mdi mdi-heart-outline fs-16 text-danger"></i>
+                            </button>
+                        </div>
+                        <img src="/images/users/${producto.imagen}" class="card-img-top" alt="${producto.nombre}" style="transition: transform .3s;">
+                        <div class="overlay position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-25 opacity-0 hover-opacity-100 transition"></div>
+                        <div class="card-body text-center">
+                            <h4 class="card-title fw-bold mb-1">${producto.nombre}</h4>
+                            <p class="text-muted mb-1"><i class="mdi mdi-tag-outline me-1"></i>${producto.categoria}</p>
+                            <div class="mb-2">
+                                <span class="badge bg-primary me-1">${producto.subCategoria}</span>
+                            </div>
+                            <p class="fw-bold fs-5 mb-3">$${producto.precio}</p>
+                            <button type="button" class="btn btn-primary w-100 btn-lg agregar-producto"
+                                data-id="${producto.id}"
+                                data-nombre="${producto.nombre}"
+                                data-precio="${producto.precio}">
+                                <i class="mdi mdi-cart-plus-outline me-2"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('pagina-actual').textContent = paginaActual;
+        }
+
+        // Navegación de páginas
+        document.getElementById('prev-page').addEventListener('click', () => {
+            if(paginaActual > 1) {
+                paginaActual--;
+                mostrarProductos();
+            }
+        });
+        document.getElementById('next-page').addEventListener('click', () => {
+            if(paginaActual * productosPorPagina < productosFiltrados.length) {
+                paginaActual++;
+                mostrarProductos();
+            }
+        });
+
+        // Eventos de filtros y buscador
+        document.getElementById('buscador-productos').addEventListener('input', aplicarFiltros);
+        document.getElementById('filtro-categoria').addEventListener('change', aplicarFiltros);
+        document.getElementById('precio-min').addEventListener('input', aplicarFiltros);
+        document.getElementById('precio-max').addEventListener('input', aplicarFiltros);
+
+        // Funciones de carrito flotante
+        function actualizarCarritoFlotante() {
+            const totalItems = Object.values(carrito).reduce((sum, p) => sum + p.cantidad, 0);
+            document.getElementById('cantidad-carrito').textContent = totalItems;
+        }
+
+        function actualizarTotalModal() {
+            const total = Object.values(carrito).reduce((sum, p) => sum + p.precio * p.cantidad, 0);
+            document.getElementById('total-carrito').textContent = total.toFixed(2);
+        }
+
+        function mostrarModalCarrito() {
+            const tbody = document.querySelector('#tabla-carrito-modal tbody');
+            tbody.innerHTML = '';
+            Object.entries(carrito).forEach(([id, producto]) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${producto.nombre}</td>
+                    <td>$${producto.precio.toFixed(2)}</td>
+                    <td><input type="number" class="form-control cantidad-modal" value="${producto.cantidad}" min="1" data-id="${id}" style="width:80px;"></td>
+                    <td class="subtotal-modal">$${(producto.precio * producto.cantidad).toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            actualizarTotalModal();
+        }
+
+        // Agregar producto al carrito
+        document.getElementById('productos-container').addEventListener('click', function(e) {
+            if(e.target.closest('.agregar-producto')) {
+                const btn = e.target.closest('.agregar-producto');
+                const id = btn.dataset.id;
+                const nombre = btn.dataset.nombre;
+                const precio = parseFloat(btn.dataset.precio);
+
+                if(carrito[id]) {
+                    carrito[id].cantidad += 1;
+                } else {
+                    carrito[id] = { nombre, precio, cantidad: 1 };
+                }
+
+                actualizarCarritoFlotante();
+            }
+        });
+
+        // Abrir modal al click en carrito flotante
+        document.getElementById('carrito-flotante').addEventListener('click', function() {
+            mostrarModalCarrito();
+            const modal = new bootstrap.Modal(document.getElementById('modal-carrito'));
+            modal.show();
+        });
+
+        // Actualizar cantidad y subtotal dentro del modal
+        document.querySelector('#tabla-carrito-modal tbody').addEventListener('input', function(e) {
+            if(e.target.classList.contains('cantidad-modal')) {
+                const id = e.target.dataset.id;
+                const cantidad = parseInt(e.target.value);
+                if(cantidad < 1) return;
+                carrito[id].cantidad = cantidad;
+                const fila = e.target.closest('tr');
+                fila.querySelector('.subtotal-modal').textContent = '$' + (carrito[id].precio * cantidad).toFixed(2);
+                actualizarCarritoFlotante();
+                actualizarTotalModal();
+            }
+        });
+
+        // Vaciar carrito
+        document.getElementById('vaciar-carrito').addEventListener('click', function() {
+            carrito = {};
+            actualizarCarritoFlotante();
+            mostrarModalCarrito();
+        });
+
+        // Carga inicial
+        cargarProductos();
+    });
+</script>

@@ -36,33 +36,57 @@
             </div><!-- end col -->
         </div><!-- end row -->
         <div class="row">
-            <div class="col-lg-4 product-item artwork crypto-card 3d-style">
-                <div class="card explore-box card-animate">
+            <div class="col-lg-4 product-item mb-4">
+                <div class="card product-card shadow-sm card-animate position-relative overflow-hidden">
+                    <!-- Badge de promoción -->
+                    <span class="badge bg-success position-absolute top-0 start-0 m-2">🚚 Envío Gratis</span>
+
+                    <!-- Icono de favorito -->
                     <div class="bookmark-icon position-absolute top-0 end-0 p-2">
-                        <button type="button" class="btn btn-icon active" data-bs-toggle="button" aria-pressed="true"><i class="mdi mdi-cards-heart fs-16"></i></button>
+                        <button type="button" class="btn btn-icon btn-light rounded-circle shadow-sm" data-bs-toggle="button" aria-pressed="false">
+                            <i class="mdi mdi-heart-outline fs-16 text-danger"></i>
+                        </button>
                     </div>
-                    <div class="explore-place-bid-img">
-                        <img src="~/images/nft/1.png" alt="" class="card-img-top explore-img" />
-                        <div class="bg-overlay"></div>
-                        <div class="place-bid-btn">
-                            <a href="#!" class="btn btn-success"><i class="ri-auction-fill align-bottom me-1"></i> Place Bid</a>
+
+                    <!-- Imagen del producto -->
+                    <img src="~/images/nft/1.png" class="card-img-top" alt="Camiseta Deportiva" style="transition: transform .3s;">
+
+                    <!-- Hover efecto -->
+                    <div class="overlay position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-25 opacity-0 hover-opacity-100 transition"></div>
+
+                    <!-- Cuerpo de la tarjeta -->
+                    <div class="card-body text-center">
+                        <h4 class="card-title fw-bold mb-1">Camiseta Deportiva</h4>
+
+                        <!-- Categoría principal -->
+                        <p class="text-muted mb-1">
+                            <i class="mdi mdi-tag-outline me-1"></i>Ropa Deportiva
+                        </p>
+
+                        <!-- Subcategorías como badges -->
+                        <div class="mb-2">
+                            <span class="badge bg-primary me-1">Hombre</span>
+                            <span class="badge bg-secondary me-1">Verano</span>
+                            <span class="badge bg-info text-dark">Casual</span>
                         </div>
-                    </div>
-                    <div class="card-body">
-                        <p class="fw-medium mb-0 float-end"><i class="mdi mdi-heart text-danger align-middle"></i> 19.29k </p>
-                        <h5 class="mb-1"><a href="apps-nft-item-details.html">Creative Filtered Portrait</a></h5>
-                        <p class="text-muted mb-0">Photography</p>
-                    </div>
-                    <div class="card-footer border-top border-top-dashed">
-                        <div class="d-flex align-items-center">
-                            <div class="flex-grow-1 fs-14">
-                                <i class="ri-price-tag-3-fill text-warning align-bottom me-1"></i> Highest: <span class="fw-medium">75.3ETH</span>
-                            </div>
-                            <h5 class="flex-shrink-0 fs-14 text-primary mb-0">67.36 ETH</h5>
-                        </div>
+
+                        <!-- Precio -->
+                        <p class="fw-bold fs-5 mb-3">$49.99</p>
+
+
+                        <!-- Botón de pedido -->
+                        <button type="button" class="btn btn-primary w-100 btn-lg"
+                                data-bs-toggle="modal"
+                                data-bs-target="#pedidoModal"
+                                data-producto="Camiseta Deportiva"
+                                data-precio="49.99">
+                            <i class="mdi mdi-cart-plus-outline me-2"></i> Hacer Pedido
+                        </button>
                     </div>
                 </div>
             </div>
+
+
             <div class="col-lg-4 product-item music crypto-card games">
                 <div class="card explore-box card-animate">
                     <div class="bookmark-icon position-absolute top-0 end-0 p-2">
@@ -202,3 +226,162 @@
     </div><!-- end container -->
 </section>
 <!-- end marketplace -->
+<!-- Modal Pedido -->
+<div class="modal fade" id="pedidoModal" tabindex="-1" aria-labelledby="pedidoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <!-- 👈 centrado vertical -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pedidoModalLabel">Realizar Pedido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formPedido">
+                    <div class="row">
+                        <!-- Bloque 1: Datos del Pedido -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="producto" class="form-label">Producto</label>
+                                <input type="text" class="form-control" id="producto" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="precio" class="form-label">Precio</label>
+                                <input type="text" class="form-control" id="precio" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="cantidad" class="form-label">Cantidad</label>
+                                <input type="number" class="form-control" id="cantidad" value="1" min="1">
+                            </div>
+                            <div class="mb-3">
+                                <label for="und_id" class="form-label">Unidad</label>
+                                <select class="form-control form-select" name="un_id" id="und_id">
+                                    <option value="0" selected>Seleccione</option>
+                                    <option value="1">Unidad</option>
+                                    <option value="2">Tableta</option>
+                                    <option value="3">Caja</option>
+                                    <option value="4">Tarro</option>
+                                </select>
+                            </div>
+                            <!-- Total dinámico -->
+                            <div class="mb-3">
+                                <label class="form-label">Total</label>
+                                <input type="text" class="form-control" id="total" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Bloque 2: Opciones de Delivery -->
+                        <div class="col-md-6">
+                            <label class="form-label">Opciones de Delivery</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="card delivery-option text-center p-2 flex-grow-1" style="cursor:pointer;" data-time="30 min">
+                                    <img src="~/images/users/avatar-3.jpg" class="rounded-circle mb-2" width="60" height="60" alt="Express">
+                                    <p class="mb-0 fw-bold">🚀 Express</p>
+                                    <small>30 min</small>
+                                </div>
+                                <div class="card delivery-option text-center p-2 flex-grow-1" style="cursor:pointer;" data-time="1 hora">
+                                    <img src="~/images/users/avatar-9.jpg" class="rounded-circle mb-2" width="60" height="60" alt="Rápido">
+                                    <p class="mb-0 fw-bold">🚚 Rápido</p>
+                                    <small>1 hora</small>
+                                </div>
+                                <div class="card delivery-option text-center p-2 flex-grow-1" style="cursor:pointer;" data-time="2-3 horas">
+                                    <img src="~/images/users/avatar-8.jpg" class="rounded-circle mb-2" width="60" height="60" alt="Normal">
+                                    <p class="mb-0 fw-bold">🛵 Normal</p>
+                                    <small>2-3 horas</small>
+                                </div>
+                            </div>
+
+                            <!-- Acceso a estado de entrega -->
+                            <div class="mt-3 p-2 border rounded bg-light">
+                                <p>No podras realizar pedido si no tienes una cuenta creada <a href="@Url.Action("Registro", "Acceso")" target="_blank">Registra tu cuenta</a></p>
+                                <!-- Caja para consultar estado sin cuenta -->
+                                <div class="mt-2">
+                                    <label for="usuarioConsulta" class="form-label">Correo electrónico o teléfono</label>
+                                    <div class="input-group">
+                                        <input type="text" id="usuarioConsulta" class="form-control" placeholder="Ingresa tu correo o teléfono">
+                                        <button type="button" id="btnConsultarEstado" class="btn btn-primary">Verificar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="btnConfirmarPedido">Confirmar Pedido</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+        const pedidoModal = document.getElementById('pedidoModal');
+        let deliverySeleccionado = "";
+        const precioInput = document.getElementById('precio');
+        const cantidadInput = document.getElementById('cantidad');
+        const totalInput = document.getElementById('total');
+
+        function actualizarTotal() {
+            const precio = parseFloat(precioInput.value) || 0;
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            totalInput.value = (precio * cantidad).toFixed(2);
+        }
+
+        // Evento cuando se abre el modal
+        pedidoModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const producto = button.getAttribute('data-producto');
+            const precio = button.getAttribute('data-precio');
+
+            pedidoModal.querySelector('#producto').value = producto;
+            pedidoModal.querySelector('#precio').value = precio;
+            deliverySeleccionado = "";
+            document.getElementById('und_id').value = "0";
+            document.querySelectorAll('.delivery-option').forEach(el => el.classList.remove('border-primary', 'border-3'));
+            actualizarTotal();
+        });
+
+        cantidadInput.addEventListener('input', actualizarTotal);
+
+        document.querySelectorAll('.delivery-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.delivery-option').forEach(el => el.classList.remove('border-primary', 'border-3'));
+                this.classList.add('border-primary', 'border-3');
+                deliverySeleccionado = this.getAttribute('data-time');
+            });
+        });
+
+        document.getElementById('btnConfirmarPedido').addEventListener('click', function() {
+            const producto = document.getElementById('producto').value;
+            const precio = document.getElementById('precio').value;
+            const cantidad = document.getElementById('cantidad').value;
+            const unidad = document.getElementById('und_id').value;
+            const total = totalInput.value;
+
+            if (unidad === "0") {
+                alert("Por favor seleccione la unidad del producto.");
+                return;
+            }
+            if (deliverySeleccionado === "") {
+                alert("Por favor seleccione un tipo de delivery.");
+                return;
+            }
+
+            alert(`Pedido confirmado:
+    Producto: ${producto}
+    Precio: $${precio}
+    Cantidad: ${cantidad}
+    Unidad: ${unidad}
+    Total: $${total}
+    Delivery: ${deliverySeleccionado}`);
+
+            // 🔹 Cerrar modal usando Bootstrap
+            const modalInstance = bootstrap.Modal.getInstance(pedidoModal) || new bootstrap.Modal(pedidoModal);
+            modalInstance.hide();
+        });
+    });
+
+
+
+
+</script>

@@ -269,3 +269,135 @@ function listar(compr_id) {
         }
     });
 }
+
+
+function eliminar(detc_id, compr_id) {
+    swal.fire({
+        title: "Eliminar!",
+        text: "Desea Eliminar el Registro?",
+        icon: "error",
+        confirmButtonText: "Si",
+        showCancelButton: true,
+        cancelButtonText: "No",
+    }).then((result) => {
+        if (result.value) {
+
+            console.log("🔹 Eliminando detalle:", detc_id);
+
+            // 1️⃣ Eliminar detalle
+            $.post("/Compra/EliminarDetalle", { detc_id: detc_id }, function (resp) {
+                console.log("✅ Respuesta EliminarDetalle:", resp);
+
+                if (resp.ok) {
+
+                    // 2️⃣ Recalcular totales
+                    $.post("/Compra/Calculo", { compr_id: compr_id }, function (totales) {
+                        console.log("💰 Totales recalculados:", totales);
+
+                        $('#txtsubtotal').html(totales.subtotal);
+                        $('#txtigv').html(totales.igv);
+                        $('#txttotal').html(totales.total);
+
+                        // 3️⃣ Refrescar tabla de detalles
+                        listar(compr_id);
+
+                        // 4️⃣ Mensaje final
+                        swal.fire({
+                            title: 'Compra',
+                            text: 'Registro Eliminado',
+                            icon: 'success'
+                        });
+                    }).fail(function (xhr, status, error) {
+                        console.error("❌ Error recalculando totales:", { xhr, status, error });
+                        swal.fire({ title: "Error", text: "No se pudo recalcular totales", icon: "error" });
+                    });
+
+                } else {
+                    swal.fire({ title: "Error", text: resp.message, icon: "error" });
+                }
+            }).fail(function (xhr, status, error) {
+                console.error("❌ Error eliminando detalle:", { xhr, status, error });
+                swal.fire({ title: "Error", text: "No se pudo eliminar el detalle", icon: "error" });
+            });
+        }
+    });
+}
+
+$(document).on("click", "#btnguardar", function () {
+    var compr_id = $("#compr_id").val();
+    var pag_id = $("#pag_id").val();
+    var prov_id = $("#prov_id").val();
+    var prov_ruc = $("#prov_ruc").val();
+    var prov_direcc = $("#prov_direcc").val();
+    var prov_correo = $("#prov_correo").val();
+    var compr_coment = $("#compr_coment").val(); // ✅ corregido nombre
+    var mon_id = $("#mon_id").val();
+
+    console.log("🟢 Datos recogidos:", {
+        compr_id, pag_id, prov_id, prov_ruc, prov_direcc, prov_correo, compr_coment, mon_id
+    });
+
+    if (pag_id == '0' || prov_id == '0' || mon_id == '0') {
+        console.warn("⚠️ Error: Campos vacíos");
+        Swal.fire({ title: "Compra", text: "Error: Campos vacíos", icon: "error" });
+        return;
+    }
+
+    console.log("🔹 Llamando a /Compra/Calculo para compr_id:", compr_id);
+    $.post("/Compra/Calculo", { compr_id: compr_id }, function (data) {
+        console.log("💰 Totales recibidos:", data);
+
+        if (!data.total || data.total == 0) {
+            console.warn("⚠️ Error: No existe detalle");
+            Swal.fire({ title: "Compra", text: "Error: No existe detalle", icon: "error" });
+        } else {
+            console.log("🔹 Llamando a /Compra/GuardarCompra con los datos:", {
+                ComprId: compr_id,
+                PagId: pag_id,
+                ProvId: prov_id,
+                ProvRuc: prov_ruc,
+                ProvDirecc: prov_direcc,
+                ProvCorreo: prov_correo,
+                ComprComent: compr_coment,
+                MonId: mon_id
+            });
+
+            $.post("/Compra/GuardarCompra", {
+                ComprId: compr_id,
+                PagId: pag_id,
+                ProvId: prov_id,
+                ProvRuc: prov_ruc,
+                ProvDirecc: prov_direcc,
+                ProvCorreo: prov_correo,
+                ComprComent: compr_coment,
+                MonId: mon_id
+            }, function (resp) {
+                console.log("✅ Respuesta de GuardarCompra:", resp);
+
+                if (resp.ok) {
+                    Swal.fire({
+                        title: "Compra",
+                        text: resp.message,
+                        icon: "success",
+                        footer: `<a href='/Compra/Ver?v=${compr_id}' target='_blank'>Ver documento</a>`
+                    });
+                } else {
+                    console.error("❌ Error en GuardarCompra:", resp.message);
+                    Swal.fire({ title: "Error", text: resp.message, icon: "error" });
+                }
+            }).fail(function (xhr, status, error) {
+                console.error("❌ Fallo en AJAX GuardarCompra:", { xhr, status, error });
+                Swal.fire({ title: "Error", text: "Error al guardar la compra", icon: "error" });
+            });
+        }
+    }).fail(function (xhr, status, error) {
+        console.error("❌ Fallo en AJAX Calculo:", { xhr, status, error });
+        Swal.fire({ title: "Error", text: "Error al calcular totales", icon: "error" });
+    });
+});
+
+
+
+$(document).on("click", "#btnlimpiar", function () {
+    location.reload();
+});

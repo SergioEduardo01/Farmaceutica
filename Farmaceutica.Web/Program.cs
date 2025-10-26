@@ -25,6 +25,8 @@ builder.Services.AddScoped<ISubCategoriaRepository, SubCategoriaRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<IventaRepository, VentaRepository>();
 builder.Services.AddScoped<ICompraRepository, CompraRepository>();
+builder.Services.AddScoped<IFarmaciaRepository, FarmaciaRepository>();
+
 // Servicios y procesos masivos
 builder.Services.AddScoped<IProductoTempRepository, ProductoTempRepository>();
 

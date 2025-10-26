@@ -47,5 +47,59 @@ namespace Farmaceutica.Application.Services
 
             return detalles;
         }
+
+        public async Task EliminarDetalleCompraAsync(int detc_id)
+        {
+            await _compraRepository.EliminarDetalleCompraAsync(detc_id);
+        }
+
+        public async Task GuardaCompraAsync(CompraGuardarDto dto)
+        {
+            await _compraRepository.GuardarCompraAsync(dto);
+        }
+
+        public CompraVerViewModel ObtenerCompraParaVista(int id)
+        {
+            var compra = _compraRepository.ObtenerCompraPorId(id);
+            if (compra == null) return null;
+
+            var detalles = _compraRepository.ListarDetalleCompra(id);
+
+            var detallesDto = detalles.Select(d => new DetalleCompraFacturaDto
+            {
+                Categoria = d.Categoria ?? "Sin Categoria",
+                ProductoNombre = d.ProductoNombre ?? "Sin Producto",
+                Unidad = d.Unidad ?? "UND",
+                PrecioUnitario = d.PrecioUnitario,
+                Cantidad = d.Cantidad,
+                TotalCompra = d.TotalCompra
+            }).ToList();
+
+            // Obtener nombre del cliente desde el id
+            string provNombre = _compraRepository.ObtenerNombrePorId(compra.ProveedorId) ?? "Sin Cliente";
+
+            // Obtener nombre del encargado desde el id
+            string usuNombre = _compraRepository.ObtenerNombrePorId(compra.EncargadoId) ?? "Sin Usuario";
+
+            var model = new CompraVerViewModel
+            {
+                CompraId = compra.Id,
+                Fecha = compra.FechaCreacion,
+                ProvNom = provNombre,
+                ProvRuc = compra.ProvRuc ?? "-",
+                ProvDirecc = compra.ProvDireccion ?? "-",
+                ProvCorreo = compra.ProvCorreo ?? "-",
+                UsuNom = usuNombre,
+                MonNom = compra.Moneda.ToString(),
+                PagNom = compra.MetodoPago.ToString(),
+                Subtotal = compra.Subtotal.GetValueOrDefault(),
+                Igv = compra.Igv.GetValueOrDefault(),
+                Total = compra.Total.GetValueOrDefault(),
+                Comentario = compra.Comentario ?? "-",
+                Detalles = detallesDto
+            };
+
+            return model;
+        }
     }
 }

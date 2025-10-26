@@ -17,4 +17,17 @@ namespace Farmaceutica.Core.DTOs
         public string VentComent { get; set; }
         public int MonId { get; set; }
     }
+
+
+    public class  CompraGuardarDto
+    {
+        public int ComprId { get; set; }
+        public int PagId { get; set; }
+        public int ProvId { get; set; }
+        public string ProvRuc { get; set; }
+        public string ProvDirecc { get; set; }
+        public string ProvCorreo { get; set; }
+        public string ComprComent { get; set; }
+        public int MonId { get; set; }
+    }
 }

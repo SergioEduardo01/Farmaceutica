@@ -173,6 +173,14 @@ $(document).on("click", "#btnagregar", function () {
     var prod_pventa = $("#prod_pventa").val();
     var detv_cant = $("#detv_cant").val();
 
+    // 🔹 Mostrar valores en consola para debug
+    console.log("📝 Datos del formulario:", {
+        vent_id,
+        prod_id,
+        prod_pventa,
+        detv_cant
+    });
+
     // 🔹 Validar campos vacíos
     if (!prod_id || !prod_pventa || !detv_cant) {
         Swal.fire({
@@ -180,6 +188,7 @@ $(document).on("click", "#btnagregar", function () {
             text: "Tienes campos vacíos",
             icon: "error",
         });
+        console.warn("❗ Campos vacíos, no se envía info");
         return;
     }
 
@@ -195,6 +204,9 @@ $(document).on("click", "#btnagregar", function () {
             ProdPVenta: prod_pventa,
             DetvCant: detv_cant
         },
+        beforeSend: function () {
+            console.log("🚀 Enviando datos a /Venta/GuardarDetalle...");
+        },
         success: function (response) {
             console.log("✅ Detalle guardado:", response);
 
@@ -205,12 +217,14 @@ $(document).on("click", "#btnagregar", function () {
                 url: "/Venta/Calculo",
                 type: "POST",
                 data: { vent_id: vent_id },
+                beforeSend: function () {
+                    console.log("🔄 Solicitando cálculo de totales para VentId:", vent_id);
+                },
                 success: function (data) {
                     console.log("💰 Totales calculados:", data);
                     $("#txtsubtotal").html(data.subtotal);
                     $("#txtigv").html(data.igv);
                     $("#txttotal").html(data.total);
-
                 },
                 error: function (xhr, status, error) {
                     console.error("❌ Error al calcular totales:", error);
@@ -218,12 +232,12 @@ $(document).on("click", "#btnagregar", function () {
                 }
             });
 
-
             // =====================================================
             // 3️⃣ Limpiar inputs y refrescar tabla de detalles
             // =====================================================
             $("#prod_pventa").val("");
             $("#detv_cant").val("");
+            console.log("🔹 Inputs limpiados, recargando tabla...");
             listar(vent_id); // <- función que recarga la tabla de detalle
         },
         error: function (xhr, status, error) {
@@ -232,6 +246,7 @@ $(document).on("click", "#btnagregar", function () {
         }
     });
 });
+
 
 
 function listar(vent_id) {

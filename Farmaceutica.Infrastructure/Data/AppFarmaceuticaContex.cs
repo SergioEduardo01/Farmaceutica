@@ -32,6 +32,8 @@ namespace Farmaceutica.Infrastructure.Data
         // public DbSet<SubCategoriaDTO> SubCategoriaDTOs { get; set; }
         public DbSet<DetalleVenta> DetalleVentas { get; set; }
 
+        public DbSet<DetalleCompra> DetalleCompra { get; set; }
+
         public DbSet<Venta> Ventas { get; set; }
 
         public DbSet<TokenRecuperacion> TokensRecuperacion { get; set; }
