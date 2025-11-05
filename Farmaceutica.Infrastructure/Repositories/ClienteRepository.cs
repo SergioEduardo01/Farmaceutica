@@ -94,5 +94,63 @@ namespace Farmaceutica.Infrastructure.Repositories
 
             return result;
         }
+
+        public async Task<Cliente?> BuscarClientePorUsuarioAsync(string usuario)
+        {
+            if (string.IsNullOrEmpty(usuario))
+                return null;
+
+            try
+            {
+                using var conn = _context.Database.GetDbConnection();
+                if (conn.State != System.Data.ConnectionState.Open)
+                    await conn.OpenAsync();
+
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "SP_CLIENTES";
+                cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
+                var operacionParam = cmd.CreateParameter();
+                operacionParam.ParameterName = "@Operacion";
+                operacionParam.Value = "BUSCAR_POR_USUARIO";
+                cmd.Parameters.Add(operacionParam);
+
+                var correoParam = cmd.CreateParameter();
+                correoParam.ParameterName = "@Email";
+                correoParam.Value = usuario;
+                cmd.Parameters.Add(correoParam);
+
+                var telefonoParam = cmd.CreateParameter();
+                telefonoParam.ParameterName = "@Telefono";
+                telefonoParam.Value = usuario;
+                cmd.Parameters.Add(telefonoParam);
+
+                using var reader = await cmd.ExecuteReaderAsync();
+                if (await reader.ReadAsync())
+                {
+                    // Mapea los campos del SP al DTO
+                    return new Cliente
+                    {
+                        cli_id = reader.GetInt32(reader.GetOrdinal("Id")),
+                        cli_nombre = reader.GetString(reader.GetOrdinal("Nombre")),
+                        cli_correo = reader.GetString(reader.GetOrdinal("Email")),
+                        cli_direcc = reader.GetString(reader.GetOrdinal("Direccion")),
+                        cli_ruc = reader.GetString(reader.GetOrdinal("Ruc")),
+                        cli_telf = reader.GetString(reader.GetOrdinal("Telefono")),
+                        // otros campos según tu DTO
+                    };
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error en BuscarClientePorUsuarioAsync: {ex.Message}");
+                return null;
+            }
+        }
+
+
+
     }
 }

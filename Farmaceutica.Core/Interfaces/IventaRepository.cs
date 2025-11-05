@@ -29,5 +29,7 @@ namespace Farmaceutica.Core.Interfaces
         Task<List<MostrarVentaDTO>> GetByIdAsync(int id);
 
         Task<IEnumerable<ProductosVendidosDTO>> GetProductosVendidosAsync(DateTime? fechaInicio, DateTime? fechaFin);
+
+        Task RegistrarVentaAsync(Venta venta);
     }
 }

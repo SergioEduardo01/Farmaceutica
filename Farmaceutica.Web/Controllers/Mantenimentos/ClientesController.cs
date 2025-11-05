@@ -1,8 +1,10 @@
-﻿using Farmaceutica.Core.Entities;
+﻿using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Interfaces;
 using Farmaceutica.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 
 namespace Farmaceutica.Web.Controllers.Mantenimentos
 {
@@ -132,5 +134,21 @@ namespace Farmaceutica.Web.Controllers.Mantenimentos
             var clientes = await _clienteRepository.GetComboAsync();
             return Json(clientes);
         }
+
+        [HttpPost]
+        public async Task<JsonResult> BuscarCliente([FromBody] BuscarClienteRequest request)
+        {
+            if (request == null || string.IsNullOrEmpty(request.Usuario))
+                return Json(new { success = false, message = "Datos no válidos" });
+
+            var cliente = await _clienteRepository.BuscarClientePorUsuarioAsync(request.Usuario);
+
+            if (cliente != null)
+                return Json(new { success = true, data = cliente });
+
+            return Json(new { success = false, message = "Cliente no encontrado" });
+        }
+
+
     }
 }

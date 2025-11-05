@@ -15,5 +15,6 @@ namespace Farmaceutica.Core.Interfaces
        
         Task<int> DeleteAsync(int id);
         Task<IEnumerable<ComboClienteDto>> GetComboAsync();
+        Task<Cliente?> BuscarClientePorUsuarioAsync(string usuario);
     }
 }

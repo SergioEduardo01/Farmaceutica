@@ -87,7 +87,7 @@ namespace Farmaceutica.Web.Controllers
         {
         
 
-            var error = await _authService.RegistrarUsuarioAsync(email, username, password, nombre, apellido, telefono);
+            var error = await _authService.LoginAsync(email, username, password, nombre, apellido, telefono);
 
             if (error != null)
             {

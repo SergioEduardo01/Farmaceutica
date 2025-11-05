@@ -39,7 +39,11 @@ builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<VentaService>();
 builder.Services.AddScoped<CompraService>();
 
-
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
 
 // Configurar autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

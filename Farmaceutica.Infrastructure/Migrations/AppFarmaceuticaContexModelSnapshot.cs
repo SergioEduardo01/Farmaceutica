@@ -22,6 +22,34 @@ namespace Farmaceutica.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Farmaceutica.Core.DTOs.Cliente", b =>
+                {
+                    b.Property<string>("cli_correo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("cli_direcc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("cli_id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("cli_nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("cli_ruc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("cli_telf")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("ClientesDto");
+                });
+
             modelBuilder.Entity("Farmaceutica.Core.DTOs.DetalleCompraListarDto", b =>
                 {
                     b.Property<int?>("Cantidad")

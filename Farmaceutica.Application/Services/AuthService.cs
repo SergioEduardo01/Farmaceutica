@@ -30,7 +30,7 @@ namespace Farmaceutica.Application.Services
             return valid ? usuario : null;
         }
 
-        public async Task<string?> RegistrarUsuarioAsync(string email, string username, string password, string nombre, string apellido, string telefono)
+        public async Task<string?> LoginAsync(string email, string username, string password, string nombre, string apellido, string telefono)
         {
             // Verificar si ya existe el email o username
             if (await _usuarioRepository.GetByEmailAsync(email) != null)

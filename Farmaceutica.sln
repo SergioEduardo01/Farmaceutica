@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.36408.4 d17.14
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11123.170 d18.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Farmaceutica.Core", "Farmaceutica.Core\Farmaceutica.Core.csproj", "{42FFFA94-6F09-4184-8176-6113874C9540}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Farmaceutica.Web", "Farmaceutica.Web\Farmaceutica.Web.csproj", "{F2C4ECF1-EFEB-4F40-A2F2-3AFA8904517E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Farmaceutica.Tests", "Farmaceutica.Tests\Farmaceutica.Tests.csproj", "{50C0EA0B-827B-4EBA-94E0-654B12AE473E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Farmaceutica.Api", "Farmaceutica.Api\Farmaceutica.Api.csproj", "{0D367DAF-3FE4-4739-9965-3BB66E579C52}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{50C0EA0B-827B-4EBA-94E0-654B12AE473E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{50C0EA0B-827B-4EBA-94E0-654B12AE473E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{50C0EA0B-827B-4EBA-94E0-654B12AE473E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0D367DAF-3FE4-4739-9965-3BB66E579C52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0D367DAF-3FE4-4739-9965-3BB66E579C52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0D367DAF-3FE4-4739-9965-3BB66E579C52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0D367DAF-3FE4-4739-9965-3BB66E579C52}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

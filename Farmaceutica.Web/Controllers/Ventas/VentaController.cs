@@ -1,5 +1,6 @@
 ﻿using Farmaceutica.Application.Services;
 using Farmaceutica.Core.DTOs;
+using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Interfaces;
 using Farmaceutica.Infrastructure.Repositories;
 using Farmaceutica.Web.Controllers.Mantenimentos;
@@ -306,6 +307,23 @@ namespace Farmaceutica.Web.Controllers.Ventas
                 return Json(new { data = new List<object>() });
             }
         }
+
+
+
+        [HttpPost]
+        public async Task<IActionResult> RegistrarVenta([FromBody] Venta venta)
+        {
+            try
+            {
+                await _ventaService.RegistrarVentaAsync(venta);
+                return Ok(new { message = "Venta registrada exitosamente" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
 
 
     }

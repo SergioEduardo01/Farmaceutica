@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Farmaceutica.Application.Services;
 using Farmaceutica.Core.DTOs;
 using Farmaceutica.Core.Entities;
 using Farmaceutica.Core.Interfaces;
@@ -249,6 +250,51 @@ namespace Farmaceutica.Infrastructure.Repositories
                     paramOperacion, paramFechaInicio, paramFechaFin)
                 .ToListAsync();
         }
+
+        public async Task RegistrarVentaAsync(Venta venta)
+        {
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // 🕐 1️⃣ Registrar la venta en estado "pendiente"
+                venta.FechaCreacion = DateTime.Now;
+                venta.IsActive = 2;
+
+                // Se quitan los detalles antes de guardar la venta
+                var detallesTemp = venta.DetalleVentas?.ToList();
+                venta.DetalleVentas = null;
+
+                _context.Ventas.Add(venta);
+                await _context.SaveChangesAsync(); // Se genera el ID de la venta
+
+                // 🧾 2️⃣ Insertar los detalles con el ID de la venta recién creado
+                if (detallesTemp != null && detallesTemp.Any())
+                {
+                    foreach (var detalle in detallesTemp)
+                    {
+                        detalle.Id = 0; // evitar conflicto con IDENTITY
+                        detalle.VentaId = venta.Id;
+                    }
+
+                    await _context.DetalleVentas.AddRangeAsync(detallesTemp);
+                    await _context.SaveChangesAsync();
+                }
+
+                // ✅ 3️⃣ Actualizar la venta a estado "confirmada"
+                venta.IsActive = 1;
+                _context.Ventas.Update(venta);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                throw new Exception("Error al registrar la venta: " + ex.Message, ex);
+            }
+        }
+
+
 
 
 

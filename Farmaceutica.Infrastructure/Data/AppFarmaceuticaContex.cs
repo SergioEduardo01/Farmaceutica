@@ -40,6 +40,8 @@ namespace Farmaceutica.Infrastructure.Data
 
         public DbSet<TotalesVentaDto> TotalesVentaDtos { get; set; }
 
+        public DbSet<Cliente> ClientesDto { get; set; }
+
         //Proceso de Compra / Inventarios
         public DbSet<Compra> Compras { get; set; }
 
@@ -239,6 +241,13 @@ namespace Farmaceutica.Infrastructure.Data
             modelBuilder.Entity<TotalesCompraDto>().HasNoKey();
 
             modelBuilder.Entity<DetalleCompraListarDto>().HasNoKey();
+
+            modelBuilder.Entity<Cliente>().HasNoKey();
+
+            modelBuilder.Entity<DetalleVenta>()
+            .Property(d => d.Id)
+            .ValueGeneratedOnAdd();
+
         }
 
 

@@ -110,7 +110,19 @@ namespace Farmaceutica.Application.Services
         }
 
 
+        // Reemplaza el método RegistrarVentaAsync para corregir el error CS0029
+        public async Task RegistrarVentaAsync(Venta venta)
+        {
+            if (venta.DetalleVentas == null || !venta.DetalleVentas.Any())
+                throw new ArgumentException("La venta debe tener al menos un producto.");
 
+            venta.Subtotal = venta.DetalleVentas.Sum(d => d.TotalVenta);
+            venta.Igv = venta.Subtotal * 0.12m; // Ejemplo: 12% IGV
+            venta.Total = venta.Subtotal + venta.Igv;
+            venta.FechaCreacion = DateTime.Now;
+
+            await _ventaRepository.RegistrarVentaAsync(venta);
+        }
 
     }
 }
