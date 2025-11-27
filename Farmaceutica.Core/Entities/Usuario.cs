@@ -17,7 +17,7 @@ namespace Farmaceutica.Core.Entities
         public string Password { get; set; } = string.Empty;
 
         // Rol del usuario (usa el enum)
-        public RolUsuario Rol { get; set; }
+        public RolUsuario Rol { get; set; }  
 
         // 🔹 Campos opcionales para relaciones futuras
         public string? Telefono { get; set; }
